@@ -25,6 +25,12 @@
     }
     #hud .title { font-weight: bold; font-size: 14px; color: #f6d38b; margin-bottom: 2px; }
 
+    #error-box {
+      position: fixed; left: 12px; right: 12px; bottom: 150px; z-index: 99;
+      background: rgba(120, 15, 20, 0.92); color: #fff; font-size: 12px;
+      padding: 8px 10px; border-radius: 6px; display: none; word-break: break-all;
+    }
+
     #toast {
       position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
       background: rgba(12, 14, 18, 0.85); color: #f9e3a8;
@@ -101,6 +107,7 @@
 <body>
   <canvas id="game-canvas"></canvas>
   <div id="crosshair"></div>
+  <div id="error-box"></div>
 
   <div id="hud">
     <div class="title">梦页 · 第一关</div>
@@ -130,7 +137,13 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
-    // ========= 基础场景 =========
+    const errorBox = document.getElementById('error-box');
+    function showError(msg) {
+      errorBox.style.display = 'block';
+      errorBox.textContent = '渲染提示：' + msg;
+    }
+    window.addEventListener('error', e => showError(e.message || '脚本错误'));
+
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -145,17 +158,16 @@
     const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.08, 120);
     scene.add(camera);
 
-    const hemiLight = new THREE.HemisphereLight(0x526d82, 0x1c281c, 0.85);
+    const hemiLight = new THREE.HemisphereLight(0x526d82, 0x1c281c, 0.9);
     scene.add(hemiLight);
 
-    const moonLight = new THREE.DirectionalLight(0xa8c2e0, 0.62);
+    const moonLight = new THREE.DirectionalLight(0xa8c2e0, 0.65);
     moonLight.position.set(18, 35, 12);
     moonLight.castShadow = true;
     moonLight.shadow.mapSize.width = 1024;
     moonLight.shadow.mapSize.height = 1024;
     scene.add(moonLight);
 
-    // ========= 程序化纹理 =========
     function makeWallTexture() {
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
@@ -166,10 +178,6 @@
         ctx.fillStyle = 'rgba(20,15,10,0.45)';
         ctx.fillRect(0, y + 30, 256, 2);
       }
-      for (let i = 0; i < 600; i++) {
-        ctx.fillStyle = `rgba(${Math.random() > 0.5 ? 25 : 140}, ${Math.random() > 0.5 ? 20 : 120}, 90, 0.08)`;
-        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
-      }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
@@ -179,13 +187,11 @@
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#332824'; ctx.fillRect(0, 0, 256, 256);
-      const rows = 8, cols = 8;
-      const rh = 256 / rows, cw = 256 / cols;
+      const rows = 8, cols = 8, rh = 256 / rows, cw = 256 / cols;
       for (let r = 0; r < rows; r++) {
         const offset = (r % 2) * (cw / 2);
         for (let col = -1; col <= cols; col++) {
-          const x = col * cw + offset;
-          const y = r * rh;
+          const x = col * cw + offset, y = r * rh;
           ctx.fillStyle = (r + col) % 2 === 0 ? '#46332c' : '#3a2b25';
           ctx.beginPath();
           ctx.arc(x + cw / 2, y + rh - 6, cw / 2 - 2, 0, Math.PI, false);
@@ -219,38 +225,21 @@
       const c = document.createElement('canvas'); c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#1b2c1d'; ctx.fillRect(0, 0, 512, 512);
-
-      // 苔藓与土壤斑块
       for (let i = 0; i < 180; i++) {
-        const x = Math.random() * 512;
-        const y = Math.random() * 512;
-        const r = 10 + Math.random() * 28;
+        const x = Math.random() * 512, y = Math.random() * 512, r = 10 + Math.random() * 28;
         const grad = ctx.createRadialGradient(x, y, 1, x, y, r);
-        const palette = [
-          'rgba(46, 74, 43, 0.22)',
-          'rgba(24, 38, 25, 0.28)',
-          'rgba(66, 56, 36, 0.12)'
-        ];
+        const palette = ['rgba(46,74,43,0.22)', 'rgba(24,38,25,0.28)', 'rgba(66,56,36,0.12)'];
         grad.addColorStop(0, palette[i % palette.length]);
         grad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       }
-
-      // 细密草叶纹理
-      for (let i = 0; i < 4200; i++) {
-        const x = Math.random() * 512;
-        const y = Math.random() * 512;
-        const h = 4 + Math.random() * 9;
-        const lean = (Math.random() - 0.5) * 4;
-        ctx.strokeStyle = Math.random() > 0.45 ? 'rgba(67, 107, 58, 0.45)' : 'rgba(34, 58, 34, 0.55)';
+      for (let i = 0; i < 3600; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512, h = 4 + Math.random() * 9, lean = (Math.random() - 0.5) * 4;
+        ctx.strokeStyle = Math.random() > 0.45 ? 'rgba(67,107,58,0.45)' : 'rgba(34,58,34,0.55)';
         ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(x + lean * 0.5, y - h * 0.6, x + lean, y - h);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + lean * 0.5, y - h * 0.6, x + lean, y - h); ctx.stroke();
       }
-
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(32, 32);
@@ -262,7 +251,6 @@
     const dirtTex = makeDirtTexture();
     const grassTex = makeLushGrassTexture();
 
-    // ========= 游戏状态 =========
     const state = {
       location: 'outside',
       savedOutsidePos: new THREE.Vector3(),
@@ -284,11 +272,9 @@
       colliders.push({ minX: x - halfW, maxX: x + halfW, minZ: z - halfD, maxZ: z + halfD });
     }
 
-    // ========= 室外世界 =========
     const outsideGroup = new THREE.Group();
     scene.add(outsideGroup);
 
-    // 栩栩如生的草地基底
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(140, 140),
       new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.96, metalness: 0.02 })
@@ -297,7 +283,6 @@
     ground.receiveShadow = true;
     outsideGroup.add(ground);
 
-    // 小土路（带微微拱起的路肩边缘）
     const dirtRoad = new THREE.Mesh(
       new THREE.PlaneGeometry(4.2, 72),
       new THREE.MeshStandardMaterial({ map: dirtTex, roughness: 1.0 })
@@ -315,13 +300,9 @@
       outsideGroup.add(edge);
     });
 
-    // ========= 随风飘动的立体草地 + 矮植系统 =========
     const WIND_DIR = new THREE.Vector2(0.86, 0.5).normalize();
-
     function isOnPathOrBuilding(x, z, margin = 0) {
-      // 小土路避让
       if (Math.abs(x) < 2.45 + margin && z > -46 && z < 24) return true;
-      // 房屋碰撞区避让
       const buildings = [
         { x: -10, z: -2, hx: 3.4 + margin, hz: 3.8 + margin },
         { x: 10, z: -14, hx: 3.4 + margin, hz: 3.8 + margin },
@@ -330,116 +311,52 @@
       for (const b of buildings) {
         if (Math.abs(x - b.x) < b.hx && Math.abs(z - b.z) < b.hz) return true;
       }
-      // 后院土坑避让
       if (Math.hypot(x - (-15.5), z - (-2)) < 1.85 + margin) return true;
       return false;
     }
 
-    // 1. 立体草叶簇（InstancedMesh + 自定义风场顶点着色）
-    function createGrassBladeGeometry() {
-      const segs = 3;
-      const positions = [];
-      const uvs = [];
-      const indices = [];
-      const baseW = 0.085;
-      const height = 0.58;
-
-      for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const w = baseW * (1 - t * 0.88);
-        const y = t * height;
-        const curve = t * t * 0.14;
-        positions.push(-w, y, curve, w, y, curve);
-        uvs.push(0, t, 1, t);
-      }
-      for (let i = 0; i < segs; i++) {
-        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-        indices.push(a, b, c, b, d, c);
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      geo.setIndex(indices);
-      geo.computeVertexNormals();
-      return geo;
+    // 立体草丛（兼容所有移动 WebGL 的 InstancedMesh + 局部风场摆动）
+    function createGrassClusterGeometry() {
+      const g = new THREE.ConeGeometry(0.14, 0.62, 4);
+      g.translate(0, 0.31, 0);
+      return g;
     }
 
-    const grassUniforms = {
-      uTime: { value: 0 },
-      uWindDir: { value: WIND_DIR },
-      uFogColor: { value: scene.fog.color },
-      uFogDensity: { value: scene.fog.density }
-    };
-
     const grassMat = new THREE.MeshStandardMaterial({
-      color: 0x4d7c47,
-      roughness: 0.85,
-      side: THREE.DoubleSide
+      color: 0xffffff,
+      roughness: 0.88,
+      metalness: 0.0
     });
 
-    grassMat.onBeforeCompile = (shader) => {
-      shader.uniforms.uTime = grassUniforms.uTime;
-      shader.uniforms.uWindDir = grassUniforms.uWindDir;
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-           uniform float uTime;
-           uniform vec2 uWindDir;`
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-           vec4 instWorld = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-           float heightFactor = clamp(uv.y, 0.0, 1.0);
-           float phase = instWorld.x * 0.35 + instWorld.z * 0.28 + dot(instWorld.xz, uWindDir) * 0.22;
-           float gust = 0.65 + 0.35 * sin(uTime * 0.75 + instWorld.x * 0.12 - instWorld.z * 0.1);
-           float sway = sin(uTime * 2.1 + phase) * 0.16 * gust + cos(uTime * 3.4 + phase * 1.7) * 0.05;
-           transformed.x += uWindDir.x * sway * heightFactor * heightFactor * 2.2;
-           transformed.z += uWindDir.y * sway * heightFactor * heightFactor * 2.2;
-           transformed.y -= abs(sway) * 0.14 * heightFactor;`
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-           varying vec2 vGrassUv;`
-        );
-    };
-
-    // 额外通过自定义草叶颜色渐变增强立体感
-    const bladeGeo = createGrassBladeGeometry();
-    const GRASS_COUNT = 5200;
-    const grassInst = new THREE.InstancedMesh(bladeGeo, grassMat, GRASS_COUNT);
-    grassInst.receiveShadow = true;
-
+    const GRASS_COUNT = 2200;
+    const grassInst = new THREE.InstancedMesh(createGrassClusterGeometry(), grassMat, GRASS_COUNT);
+    const grassMeta = [];
     const dummy = new THREE.Object3D();
     const colorTmp = new THREE.Color();
-    let placedGrass = 0;
-    let attempts = 0;
+
+    let placedGrass = 0, attempts = 0;
     while (placedGrass < GRASS_COUNT && attempts < GRASS_COUNT * 4) {
       attempts++;
-      const x = (Math.random() - 0.5) * 76;
-      const z = (Math.random() - 0.5) * 76 - 12;
+      const x = (Math.random() - 0.5) * 72;
+      const z = (Math.random() - 0.5) * 72 - 12;
       if (isOnPathOrBuilding(x, z, 0.1)) continue;
 
-      // 靠近土路边缘草更低矮，后院和林间更茂密
       const distRoad = Math.abs(x);
-      const scaleY = distRoad < 3.4 ? (0.45 + Math.random() * 0.45) : (0.75 + Math.random() * 1.15);
-      const scaleXZ = 0.75 + Math.random() * 0.9;
+      const scaleY = distRoad < 3.4 ? (0.55 + Math.random() * 0.45) : (0.85 + Math.random() * 1.15);
+      const scaleXZ = 0.8 + Math.random() * 0.9;
+      const rotY = Math.random() * Math.PI * 2;
+      const phase = x * 0.25 + z * 0.22 + Math.random() * 6.28;
 
       dummy.position.set(x, 0, z);
-      dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+      dummy.rotation.set(0, rotY, 0);
       dummy.scale.set(scaleXZ, scaleY, scaleXZ);
       dummy.updateMatrix();
       grassInst.setMatrixAt(placedGrass, dummy.matrix);
 
-      // 根部深绿、梢部偏黄绿/苔绿
-      const hue = 0.25 + (Math.random() - 0.5) * 0.06;
-      const sat = 0.35 + Math.random() * 0.22;
-      const light = 0.22 + Math.random() * 0.18;
-      colorTmp.setHSL(hue, sat, light);
+      colorTmp.setHSL(0.26 + (Math.random() - 0.5) * 0.06, 0.38 + Math.random() * 0.2, 0.24 + Math.random() * 0.16);
       grassInst.setColorAt(placedGrass, colorTmp);
+
+      grassMeta.push({ x, z, rotY, scaleXZ, scaleY, phase });
       placedGrass++;
     }
     grassInst.count = placedGrass;
@@ -447,7 +364,6 @@
     if (grassInst.instanceColor) grassInst.instanceColor.needsUpdate = true;
     outsideGroup.add(grassInst);
 
-    // 2. 其他矮植：灌木丛、蕨类矮丛、梦核发光野花（随风摇曳）
     const windPlants = [];
     const shrubMat = new THREE.MeshStandardMaterial({ color: 0x26422b, roughness: 0.92 });
     const fernMat = new THREE.MeshStandardMaterial({ color: 0x355c38, roughness: 0.86, side: THREE.DoubleSide });
@@ -459,15 +375,11 @@
       g.position.set(x, 0, z);
       g.scale.setScalar(scale);
 
-      // 灌木团
       const puff1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 1), shrubMat);
-      puff1.position.set(0, 0.34, 0); puff1.scale.set(1.2, 0.72, 1.0); puff1.castShadow = true;
-      g.add(puff1);
+      puff1.position.set(0, 0.34, 0); puff1.scale.set(1.2, 0.72, 1.0); puff1.castShadow = true; g.add(puff1);
       const puff2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 1), shrubMat);
-      puff2.position.set(0.35, 0.25, 0.18); puff2.scale.set(1.0, 0.65, 1.0);
-      g.add(puff2);
+      puff2.position.set(0.35, 0.25, 0.18); puff2.scale.set(1.0, 0.65, 1.0); g.add(puff2);
 
-      // 蕨类叶片
       for (let i = 0; i < 5; i++) {
         const frond = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.72, 4), fernMat);
         const ang = (i / 5) * Math.PI * 2;
@@ -477,42 +389,32 @@
         g.add(frond);
       }
 
-      // 零星小花
       if (Math.random() > 0.35) {
         const fMat = Math.random() > 0.5 ? flowerMatA : flowerMatB;
         for (let f = 0; f < 3; f++) {
           const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.42, 5), fernMat);
-          const fx = (Math.random() - 0.5) * 0.7;
-          const fz = (Math.random() - 0.5) * 0.7;
+          const fx = (Math.random() - 0.5) * 0.7, fz = (Math.random() - 0.5) * 0.7;
           stem.position.set(fx, 0.22, fz);
           const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), fMat);
           bloom.position.set(fx, 0.44, fz);
           g.add(stem, bloom);
         }
       }
-
-      g.userData = {
-        phase: Math.random() * Math.PI * 2,
-        amp: 0.045 + Math.random() * 0.035
-      };
+      g.userData = { phase: Math.random() * Math.PI * 2, amp: 0.055 + Math.random() * 0.04 };
       outsideGroup.add(g);
       windPlants.push(g);
     }
 
     let shrubsPlaced = 0;
-    for (let i = 0; i < 260 && shrubsPlaced < 95; i++) {
-      const x = (Math.random() - 0.5) * 68;
-      const z = (Math.random() - 0.5) * 68 - 10;
+    for (let i = 0; i < 260 && shrubsPlaced < 90; i++) {
+      const x = (Math.random() - 0.5) * 68, z = (Math.random() - 0.5) * 68 - 10;
       if (isOnPathOrBuilding(x, z, 0.45)) continue;
       createShrubCluster(x, z, 0.65 + Math.random() * 0.75);
       shrubsPlaced++;
     }
 
-    // 迷雾墙（路尽头）
     const fogWallGroup = new THREE.Group();
-    const fogWallMat = new THREE.MeshBasicMaterial({
-      color: 0xb7c9d4, transparent: true, opacity: 0.32, side: THREE.DoubleSide
-    });
+    const fogWallMat = new THREE.MeshBasicMaterial({ color: 0xb7c9d4, transparent: true, opacity: 0.32, side: THREE.DoubleSide });
     for (let i = 0; i < 4; i++) {
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), fogWallMat.clone());
       plane.position.set(0, 3.5, -39 - i * 1.1);
@@ -521,29 +423,19 @@
     }
     outsideGroup.add(fogWallGroup);
 
-    // ========= 精细悬浮路灯 =========
     const floatingLamps = [];
     function createFloatingLamp(x, y, z) {
       const lamp = new THREE.Group();
       lamp.position.set(x, y, z);
-
       const ironMat = new THREE.MeshStandardMaterial({ color: 0x22262b, metalness: 0.7, roughness: 0.4 });
-      const glowMat = new THREE.MeshStandardMaterial({
-        color: 0xffe29c, emissive: 0xffb347, emissiveIntensity: 2.2, roughness: 0.2
-      });
+      const glowMat = new THREE.MeshStandardMaterial({ color: 0xffe29c, emissive: 0xffb347, emissiveIntensity: 2.2, roughness: 0.2 });
 
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 2.4, 8), ironMat);
-      lamp.add(pole);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.22, 8), ironMat);
-      base.position.y = -1.2; lamp.add(base);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.07), ironMat);
-      arm.position.set(0.35, 1.15, 0); lamp.add(arm);
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.2, 6), ironMat);
-      cap.position.set(0.68, 1.0, 0); lamp.add(cap);
-      const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), glowMat);
-      bulb.position.set(0.68, 0.76, 0); lamp.add(bulb);
-      const bottomTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.05, 0.12, 6), ironMat);
-      bottomTrim.position.set(0.68, 0.56, 0); lamp.add(bottomTrim);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 2.4, 8), ironMat); lamp.add(pole);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.22, 8), ironMat); base.position.y = -1.2; lamp.add(base);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.07), ironMat); arm.position.set(0.35, 1.15, 0); lamp.add(arm);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.2, 6), ironMat); cap.position.set(0.68, 1.0, 0); lamp.add(cap);
+      const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), glowMat); bulb.position.set(0.68, 0.76, 0); lamp.add(bulb);
+      const bottomTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.05, 0.12, 6), ironMat); bottomTrim.position.set(0.68, 0.56, 0); lamp.add(bottomTrim);
 
       const pLight = new THREE.PointLight(0xffb85c, 4.5, 11, 1.5);
       pLight.position.set(0.68, 0.76, 0); lamp.add(pLight);
@@ -558,50 +450,33 @@
       [3.2, 3.1, -18], [-3.0, 2.9, -28], [3.0, 3.0, -35]
     ].forEach(([x, y, z]) => createFloatingLamp(x, y, z));
 
-    // ========= 森林树木 =========
     const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b2c20, roughness: 0.95 });
     const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x1a3022, roughness: 0.9 });
     const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x223d2a, roughness: 0.9 });
 
     function createTree(x, z, scale = 1) {
       const tree = new THREE.Group();
-      tree.position.set(x, 0, z);
-      tree.scale.setScalar(scale);
-
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 3.2, 7), trunkMat);
-      trunk.position.y = 1.6; trunk.castShadow = true; tree.add(trunk);
-
-      const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.75, 2.8, 7), leafMat1);
-      c1.position.y = 3.2; c1.castShadow = true; tree.add(c1);
-      const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.5, 7), leafMat2);
-      c2.position.y = 4.6; c2.castShadow = true; tree.add(c2);
-      const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.1, 7), leafMat1);
-      c3.position.y = 5.9; c3.castShadow = true; tree.add(c3);
-
+      tree.position.set(x, 0, z); tree.scale.setScalar(scale);
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 3.2, 7), trunkMat); trunk.position.y = 1.6; trunk.castShadow = true; tree.add(trunk);
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.75, 2.8, 7), leafMat1); c1.position.y = 3.2; c1.castShadow = true; tree.add(c1);
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.5, 7), leafMat2); c2.position.y = 4.6; c2.castShadow = true; tree.add(c2);
+      const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.1, 7), leafMat1); c3.position.y = 5.9; c3.castShadow = true; tree.add(c3);
       outsideGroup.add(tree);
       addBoxCollider(x, z, 0.45 * scale, 0.45 * scale);
     }
 
     function isClearForTree(x, z) {
       if (Math.abs(x) < 4.5 && z > -46 && z < 24) return false;
-      const houseZones = [
-        { x: -10, z: -2, r: 8.2 },
-        { x: 10, z: -14, r: 6.2 },
-        { x: -10, z: -26, r: 6.2 }
-      ];
-      for (const h of houseZones) {
-        if (Math.hypot(x - h.x, z - h.z) < h.r) return false;
-      }
+      const houseZones = [{ x: -10, z: -2, r: 8.2 }, { x: 10, z: -14, r: 6.2 }, { x: -10, z: -26, r: 6.2 }];
+      for (const h of houseZones) if (Math.hypot(x - h.x, z - h.z) < h.r) return false;
       return true;
     }
 
     for (let i = 0; i < 160; i++) {
-      const x = (Math.random() - 0.5) * 90;
-      const z = (Math.random() - 0.5) * 90 - 10;
+      const x = (Math.random() - 0.5) * 90, z = (Math.random() - 0.5) * 90 - 10;
       if (isClearForTree(x, z)) createTree(x, z, 0.85 + Math.random() * 0.75);
     }
 
-    // ========= 精细房屋建筑 =========
     const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
     const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 });
     const woodTrimMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1d, roughness: 0.85 });
@@ -609,53 +484,29 @@
 
     function buildHouse(x, z, rotY, isAnomalyOpenWindow = false) {
       const house = new THREE.Group();
-      house.position.set(x, 0, z);
-      house.rotation.y = rotY;
-
+      house.position.set(x, 0, z); house.rotation.y = rotY;
       const w = 6, h = 3.8, d = 5.4;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-      body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true; house.add(body);
-
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat); body.position.y = h / 2; body.castShadow = true; body.receiveShadow = true; house.add(body);
       const pillarGeo = new THREE.BoxGeometry(0.28, h + 0.1, 0.28);
       [[-w/2, -d/2], [w/2, -d/2], [-w/2, d/2], [w/2, d/2]].forEach(([px, pz]) => {
-        const p = new THREE.Mesh(pillarGeo, woodTrimMat);
-        p.position.set(px, h / 2, pz); house.add(p);
+        const p = new THREE.Mesh(pillarGeo, woodTrimMat); p.position.set(px, h / 2, pz); house.add(p);
       });
-
       const roof = new THREE.Mesh(new THREE.ConeGeometry(4.8, 2.5, 4), roofMat);
-      roof.position.y = h + 1.2; roof.rotation.y = Math.PI / 4; roof.scale.set(1.02, 1, 0.95);
-      roof.castShadow = true; house.add(roof);
-
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.2, 0.14), doorMat);
-      door.position.set(-0.9, 1.1, d / 2 + 0.05); house.add(door);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshStandardMaterial({ color: 0xc9a86a, metalness: 0.8 }));
-      knob.position.set(-0.5, 1.05, d / 2 + 0.15); house.add(knob);
-
-      const winFrame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.25, 0.14), woodTrimMat);
-      winFrame.position.set(1.3, 1.85, d / 2 + 0.04); house.add(winFrame);
+      roof.position.y = h + 1.2; roof.rotation.y = Math.PI / 4; roof.scale.set(1.02, 1, 0.95); roof.castShadow = true; house.add(roof);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.2, 0.14), doorMat); door.position.set(-0.9, 1.1, d / 2 + 0.05); house.add(door);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshStandardMaterial({ color: 0xc9a86a, metalness: 0.8 })); knob.position.set(-0.5, 1.05, d / 2 + 0.15); house.add(knob);
+      const winFrame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.25, 0.14), woodTrimMat); winFrame.position.set(1.3, 1.85, d / 2 + 0.04); house.add(winFrame);
 
       if (isAnomalyOpenWindow) {
-        const winGlow = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.05, 1.0),
-          new THREE.MeshBasicMaterial({ color: 0xffd188, side: THREE.DoubleSide })
-        );
+        const winGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.0), new THREE.MeshBasicMaterial({ color: 0xffd188, side: THREE.DoubleSide }));
         winGlow.position.set(1.3, 1.85, d / 2 + 0.12); house.add(winGlow);
-
-        const shutterL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.08), woodTrimMat);
-        shutterL.position.set(0.52, 1.85, d / 2 + 0.32); shutterL.rotation.y = -Math.PI / 2.6; house.add(shutterL);
-        const shutterR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.08), woodTrimMat);
-        shutterR.position.set(2.08, 1.85, d / 2 + 0.32); shutterR.rotation.y = Math.PI / 2.6; house.add(shutterR);
-
-        const wLight = new THREE.PointLight(0xffb85c, 4.0, 9);
-        wLight.position.set(1.3, 1.9, d / 2 + 1.1); house.add(wLight);
+        const shutterL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.08), woodTrimMat); shutterL.position.set(0.52, 1.85, d / 2 + 0.32); shutterL.rotation.y = -Math.PI / 2.6; house.add(shutterL);
+        const shutterR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.08), woodTrimMat); shutterR.position.set(2.08, 1.85, d / 2 + 0.32); shutterR.rotation.y = Math.PI / 2.6; house.add(shutterR);
+        const wLight = new THREE.PointLight(0xffb85c, 4.0, 9); wLight.position.set(1.3, 1.9, d / 2 + 1.1); house.add(wLight);
       } else {
-        const winGlass = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.02, 0.96),
-          new THREE.MeshStandardMaterial({ color: 0x16222c, roughness: 0.2, metalness: 0.6 })
-        );
+        const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.96), new THREE.MeshStandardMaterial({ color: 0x16222c, roughness: 0.2, metalness: 0.6 }));
         winGlass.position.set(1.3, 1.85, d / 2 + 0.12); house.add(winGlass);
       }
-
       outsideGroup.add(house);
       if (Math.abs(Math.sin(rotY)) > 0.7) addBoxCollider(x, z, d / 2 + 0.35, w / 2 + 0.35);
       else addBoxCollider(x, z, w / 2 + 0.35, d / 2 + 0.35);
@@ -666,61 +517,74 @@
     buildHouse(10, -14, -Math.PI / 2, false);
     buildHouse(-10, -26, Math.PI / 2, false);
 
-    // 1号屋后院土坑与木箱
-    const pitGroup = new THREE.Group();
-    pitGroup.position.set(-15.5, 0.03, -2);
-    const soilMound = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.15, 1.45, 0.16, 12),
-      new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 1 })
-    );
+    const pitGroup = new THREE.Group(); pitGroup.position.set(-15.5, 0.03, -2);
+    const soilMound = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.45, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0x3b2a1a, roughness: 1 }));
     pitGroup.add(soilMound);
-
     const backyardChest = new THREE.Group();
-    const chestBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.6), new THREE.MeshStandardMaterial({ color: 0x6b472a, roughness: 0.85 }));
-    chestBody.position.y = 0.28; backyardChest.add(chestBody);
-    const chestLid = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.18, 0.64), new THREE.MeshStandardMaterial({ color: 0x52341d, roughness: 0.85 }));
-    chestLid.position.y = 0.62; backyardChest.add(chestLid);
-    const lockBand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.66), new THREE.MeshStandardMaterial({ color: 0xd4b26a, metalness: 0.7 }));
-    lockBand.position.y = 0.52; backyardChest.add(lockBand);
-    backyardChest.visible = false;
-    pitGroup.add(backyardChest);
-    outsideGroup.add(pitGroup);
+    const chestBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.6), new THREE.MeshStandardMaterial({ color: 0x6b472a, roughness: 0.85 })); chestBody.position.y = 0.28; backyardChest.add(chestBody);
+    const chestLid = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.18, 0.64), new THREE.MeshStandardMaterial({ color: 0x52341d, roughness: 0.85 })); chestLid.position.y = 0.62; backyardChest.add(chestLid);
+    const lockBand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.66), new THREE.MeshStandardMaterial({ color: 0xd4b26a, metalness: 0.7 })); lockBand.position.y = 0.52; backyardChest.add(lockBand);
+    backyardChest.visible = false; pitGroup.add(backyardChest); outsideGroup.add(pitGroup);
 
-    // ========= 室内场景 =========
     function createRoomBase() {
       const room = new THREE.Group();
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshStandardMaterial({ color: 0x3d2e20, roughness: 0.9 }));
-      floor.rotation.x = -Math.PI / 2; room.add(floor);
-      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshStandardMaterial({ color: 0x26201a, roughness: 1 }));
-      ceil.rotation.x = Math.PI / 2; ceil.position.y = 3.4; room.add(ceil);
-
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshStandardMaterial({ color: 0x3d2e20, roughness: 0.9 })); floor.rotation.x = -Math.PI / 2; room.add(floor);
+      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshStandardMaterial({ color: 0x26201a, roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.y = 3.4; room.add(ceil);
       const rwMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, side: THREE.DoubleSide });
       [[0, -3.5, 0], [0, 3.5, Math.PI], [-3.5, 0, Math.PI / 2], [3.5, 0, -Math.PI / 2]].forEach(([x, z, r]) => {
-        const w = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.4), rwMat);
-        w.position.set(x, 1.7, z); w.rotation.y = r; room.add(w);
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.4), rwMat); w.position.set(x, 1.7, z); w.rotation.y = r; room.add(w);
       });
-      const light = new THREE.PointLight(0xffcb82, 2.2, 10);
-      light.position.set(0, 2.8, 0); room.add(light);
+      const light = new THREE.PointLight(0xffcb82, 2.2, 10); light.position.set(0, 2.8, 0); room.add(light);
       room.visible = false; scene.add(room);
       return room;
     }
 
     const house1Room = createRoomBase();
-    const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 1.1), woodTrimMat);
-    tableTop.position.set(0, 0.9, -1.6); house1Room.add(tableTop);
+    const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 1.1), woodTrimMat); tableTop.position.set(0, 0.9, -1.6); house1Room.add(tableTop);
     [[-0.9, -1.18], [0.9, -1.18], [-0.9, -2.02], [0.9, -2.02]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), woodTrimMat);
-      leg.position.set(lx, 0.45, lz); house1Room.add(leg);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.9, 0.1), woodTrimMat); leg.position.set(lx, 0.45, lz); house1Room.add(leg);
     });
-    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 0.58), doorMat);
-    chairSeat.position.set(0, 0.52, -0.65); house1Room.add(chairSeat);
-    const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.65, 0.08), doorMat);
-    chairBack.position.set(0, 0.85, -0.38); house1Room.add(chairBack);
+    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 0.58), doorMat); chairSeat.position.set(0, 0.52, -0.65); house1Room.add(chairSeat);
+    const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.65, 0.08), doorMat); chairBack.position.set(0, 0.85, -0.38); house1Room.add(chairBack);
     [[-0.24, -0.4], [0.24, -0.4], [-0.24, -0.9], [0.24, -0.9]].forEach(([cx, cz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.06), doorMat);
-      leg.position.set(cx, 0.26, cz); house1Room.add(leg);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.06), doorMat); leg.position.set(cx, 0.26, cz); house1Room.add(leg);
     });
 
     function createLanternMesh() {
       const g = new THREE.Group();
-      const brass = new THREE.MeshStandardMa
+      const brass = new THREE.MeshStandardMaterial({ color: 0x9b7a42, metalness: 0.7, roughness: 0.35 });
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.08, 10), brass); g.add(base);
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.22, 10), new THREE.MeshStandardMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.38, roughness: 0.1 })); glass.position.y = 0.15; g.add(glass);
+      const topCap = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.08, 10), brass); topCap.position.y = 0.3; g.add(topCap);
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.11, 6), new THREE.MeshBasicMaterial({ color: 0xffaa2b })); flame.position.y = 0.14; g.add(flame);
+      g.userData.flame = flame;
+      return g;
+    }
+
+    const tableLantern = createLanternMesh(); tableLantern.position.set(-0.55, 0.99, -1.6); house1Room.add(tableLantern);
+    const tableNote = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.015, 0.5), new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 0.9 })); tableNote.position.set(0.32, 0.96, -1.55); tableNote.rotation.y = 0.18; house1Room.add(tableNote);
+
+    function createShovelMesh() {
+      const g = new THREE.Group();
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.15, 8), new THREE.MeshStandardMaterial({ color: 0x6b4c30, roughness: 0.9 })); handle.position.y = 0.58; g.add(handle);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.03), new THREE.MeshStandardMaterial({ color: 0x7c838a, metalness: 0.7, roughness: 0.4 })); blade.position.y = 0.08; g.add(blade);
+      return g;
+    }
+    const tableShovel = createShovelMesh(); tableShovel.position.set(1.38, 0, -1.65); tableShovel.rotation.z = 0.12; house1Room.add(tableShovel);
+
+    function createChestRoom() {
+      const room = createRoomBase();
+      const chest = new THREE.Group(); chest.position.set(0, 0, -1.8);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 0.7), new THREE.MeshStandardMaterial({ color: 0x6b472a, roughness: 0.85 })); body.position.y = 0.33; chest.add(body);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.2, 0.74), new THREE.MeshStandardMaterial({ color: 0x4f321b, roughness: 0.85 })); lid.position.y = 0.72; chest.add(lid);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.76), new THREE.MeshStandardMaterial({ color: 0xd4b26a, metalness: 0.7 })); band.position.y = 0.62; chest.add(band);
+      room.add(chest); room.userData.chest = chest; room.userData.opened = false;
+      return room;
+    }
+    const house2Room = createChestRoom();
+    const house3Room = createChestRoom();
+
+    const heldLantern = createLanternMesh(); heldLantern.position.set(-0.34, -0.28, -0.52); heldLantern.visible = false;
+    const heldLanternLight = new THREE.PointLight(0xffb454, 4.2, 13, 1.4); heldLanternLight.position.set(0, 0.2, 0); heldLantern.add(heldLanternLight); camera.add(heldLantern);
+
+    const heldShovel = createShovelMesh(); heldShovel.scale.setScalar(0.75); heldShovel.position.set(0.38, -0.52, -0.55); heldShovel.rotation.set(0.35, -0.35, 0.2); heldShovel.visible = false; camera.add(held
