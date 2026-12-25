@@ -2,20 +2,401 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>测试页</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>梦页 - Dream Page</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #111; color: #ffd; display: flex; align-items: center; justify-content: center; font-family: sans-serif; }
-    #box { text-align: center; padding: 20px; border: 1px solid #fa0; border-radius: 12px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0c1015; font-family: "Microsoft YaHei", sans-serif; touch-action: none; }
+    #game-canvas { display: block; width: 100%; height: 100%; }
+
+    #crosshair {
+      position: fixed; top: 50%; left: 50%; width: 6px; height: 6px;
+      background: rgba(255, 245, 210, 0.8); border-radius: 50%;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 5;
+      box-shadow: 0 0 6px rgba(255, 220, 150, 0.8);
+    }
+
+    #hud {
+      position: fixed; top: 12px; left: 12px; z-index: 10;
+      color: #eee5d0; font-size: 13px; line-height: 1.6;
+      background: rgba(15, 18, 24, 0.65); border: 1px solid rgba(255, 235, 190, 0.25);
+      padding: 8px 12px; border-radius: 8px; pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    #hud .title { font-weight: bold; font-size: 14px; color: #f6d38b; margin-bottom: 2px; }
+
+    #error-box {
+      position: fixed; left: 12px; right: 12px; bottom: 150px; z-index: 99;
+      background: rgba(120, 15, 20, 0.92); color: #fff; font-size: 12px;
+      padding: 8px 10px; border-radius: 6px; display: none; word-break: break-all;
+    }
+
+    #toast {
+      position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+      background: rgba(12, 14, 18, 0.85); color: #f9e3a8;
+      border: 1px solid rgba(249, 227, 168, 0.35);
+      padding: 8px 18px; border-radius: 20px; font-size: 14px;
+      opacity: 0; pointer-events: none; transition: opacity 0.35s; z-index: 20;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+
+    #interact-btn {
+      position: fixed; bottom: 26%; left: 50%; transform: translateX(-50%);
+      background: rgba(30, 26, 20, 0.88); color: #ffe4a3;
+      border: 1.5px solid #e6be6a; border-radius: 24px;
+      padding: 10px 24px; font-size: 15px; font-weight: bold;
+      letter-spacing: 1px; z-index: 15; display: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6); cursor: pointer;
+    }
+
+    #note-modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; align-items: center; justify-content: center; z-index: 30;
+    }
+    #note-paper {
+      width: 280px; max-width: 85vw; background: #e8dcc0; color: #2b2116;
+      padding: 28px 24px 22px; border-radius: 4px; text-align: center; border: 1px solid #b89f74;
+    }
+    #note-paper h3 { font-size: 15px; color: #6e5232; margin-bottom: 14px; letter-spacing: 2px; }
+    #note-paper p { font-size: 20px; font-weight: bold; margin-bottom: 24px; line-height: 1.5; }
+    #note-leave-btn {
+      background: #423322; color: #f7e9c6; border: none; padding: 9px 28px;
+      border-radius: 20px; font-size: 14px; cursor: pointer;
+    }
+
+    #joystick-zone {
+      position: fixed; bottom: 26px; left: 26px; width: 110px; height: 110px;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.22); z-index: 12; touch-action: none;
+    }
+    #joystick-knob {
+      position: absolute; top: 50%; left: 50%; width: 46px; height: 46px;
+      border-radius: 50%; background: rgba(246, 211, 139, 0.45);
+      border: 1.5px solid rgba(255, 235, 190, 0.7);
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+
+    #look-hint {
+      position: fixed; bottom: 32px; right: 24px; color: rgba(255,255,255,0.45);
+      font-size: 12px; pointer-events: none; z-index: 10;
+    }
+
+    #exit-room-btn {
+      position: fixed; top: 14px; right: 14px; z-index: 16;
+      background: rgba(25, 20, 18, 0.85); color: #f7dfb0;
+      border: 1px solid rgba(247, 223, 176, 0.4);
+      padding: 7px 14px; border-radius: 16px; font-size: 13px; display: none; cursor: pointer;
+    }
+
+    #transition-screen {
+      position: fixed; inset: 0; background: #000; color: #f4e6c8;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 1.5s ease; z-index: 100;
+    }
+    #transition-screen.active { opacity: 1; pointer-events: auto; }
   </style>
 </head>
 <body>
-  <div id="box">
-    <h2>部署验证成功</h2>
-    <p id="t"></p>
+  <canvas id="game-canvas"></canvas>
+  <div id="crosshair"></div>
+  <div id="error-box"></div>
+
+  <div id="hud">
+    <div class="title">梦页 · 第一关</div>
+    <div id="hud-items">物品：无</div>
+    <div id="hud-goal">目标：寻找森林里亮着微光的异常房屋</div>
   </div>
+
+  <div id="toast"></div>
+  <button id="interact-btn"></button>
+  <button id="exit-room-btn">离开房间</button>
+
+  <div id="note-modal">
+    <div id="note-paper">
+      <h3>泛黄的纸条</h3>
+      <p>「挖掘后院的土坑」</p>
+      <button id="note-leave-btn">离开</button>
+    </div>
+  </div>
+
+  <div id="joystick-zone"><div id="joystick-knob"></div></div>
+  <div id="look-hint">右侧滑动转动视角</div>
+
+  <div id="transition-screen">
+    <h1>第二关</h1>
+    <p>迷雾散去，梦境仍在继续……</p>
+  </div>
+
   <script>
-    document.getElementById('t').textContent = '当前加载时间：' + new Date().toLocaleTimeString();
+    const errorBox = document.getElementById('error-box');
+    function showError(msg) {
+      errorBox.style.display = 'block';
+      errorBox.textContent = '渲染提示：' + msg;
+    }
+    window.addEventListener('error', e => showError(e.message || '脚本错误'));
+
+    function loadThree(cb) {
+      const urls = [
+        'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+        'https://unpkg.com/three@0.160.0/build/three.min.js'
+      ];
+      let i = 0;
+      const next = () => {
+        if (window.THREE) return cb();
+        if (i >= urls.length) return showError('Three.js 加载失败');
+        const s = document.createElement('script');
+        s.src = urls[i++];
+        s.onload = () => window.THREE ? cb() : next();
+        s.onerror = next;
+        document.head.appendChild(s);
+      };
+      next();
+    }
+
+    loadThree(() => {
+      try {
+        initScene();
+      } catch (e) {
+        showError(e.message || String(e));
+      }
+    });
+
+    function initScene() {
+      const canvas = document.getElementById('game-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0f1924);
+      scene.fog = new THREE.FogExp2(0x0f1924, 0.02);
+
+      const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 120);
+      scene.add(camera);
+
+      scene.add(new THREE.HemisphereLight(0x6b8aa6, 0x243824, 1.15));
+      const dirLight = new THREE.DirectionalLight(0xb8d0ec, 0.8);
+      dirLight.position.set(16, 30, 12);
+      scene.add(dirLight);
+
+      const state = {
+        location: 'outside',
+        savedPos: new THREE.Vector3(),
+        savedYaw: 0,
+        hasLantern: false, hasShovel: false, readNote: false,
+        dugBackyard: false, hasKey: false,
+        unlocked2: false, unlocked3: false,
+        fragments: 0, fullMap: false, done: false
+      };
+
+      const colliders = [];
+      const addBox = (x, z, hw, hd) => colliders.push({ minX: x - hw, maxX: x + hw, minZ: z - hd, maxZ: z + hd });
+
+      const outside = new THREE.Group();
+      scene.add(outside);
+
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(140, 140),
+        new THREE.MeshLambertMaterial({ color: 0x223824 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      outside.add(ground);
+
+      const road = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.2, 72),
+        new THREE.MeshLambertMaterial({ color: 0x564330 })
+      );
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(0, 0.03, -14);
+      outside.add(road);
+
+      const isPathOrHouse = (x, z, m = 0) => {
+        if (Math.abs(x) < 2.5 + m && z > -46 && z < 24) return true;
+        for (const h of [[-10, -2], [10, -14], [-10, -26]]) {
+          if (Math.abs(x - h[0]) < 3.6 + m && Math.abs(z - h[1]) < 4.0 + m) return true;
+        }
+        return Math.hypot(x + 15.5, z + 2) < 2.0 + m;
+      };
+
+      const bladeGeo = new THREE.ConeGeometry(0.14, 0.65, 4);
+      bladeGeo.translate(0, 0.32, 0);
+      const grassInst = new THREE.InstancedMesh(bladeGeo, new THREE.MeshLambertMaterial({ color: 0x4b7c43 }), 1600);
+      const grassData = [];
+      const dummy = new THREE.Object3D();
+      let gCount = 0;
+      for (let i = 0; i < 4000 && gCount < 1600; i++) {
+        const x = (Math.random() - 0.5) * 68, z = (Math.random() - 0.5) * 68 - 10;
+        if (isPathOrHouse(x, z, 0.2)) continue;
+        const rotY = Math.random() * Math.PI * 2;
+        const sy = 0.7 + Math.random() * 1.1;
+        const phase = x * 0.25 + z * 0.2;
+        dummy.position.set(x, 0, z); dummy.rotation.set(0, rotY, 0); dummy.scale.set(1, sy, 1); dummy.updateMatrix();
+        grassInst.setMatrixAt(gCount, dummy.matrix);
+        grassData.push({ x, z, rotY, sy, phase });
+        gCount++;
+      }
+      grassInst.count = gCount;
+      outside.add(grassInst);
+      const shrubs = [];
+      const shrubMat = new THREE.MeshLambertMaterial({ color: 0x2c4d30 });
+      for (let i = 0, n = 0; i < 200 && n < 60; i++) {
+        const x = (Math.random() - 0.5) * 64, z = (Math.random() - 0.5) * 64 - 10;
+        if (isPathOrHouse(x, z, 0.5)) continue;
+        const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 0), shrubMat);
+        s.position.set(x, 0.35, z); s.scale.set(1.2, 0.7, 1.0);
+        s.userData = { phase: Math.random() * 6.28 };
+        outside.add(s); shrubs.push(s); n++;
+      }
+
+      const lamps = [];
+      const lampMat = new THREE.MeshBasicMaterial({ color: 0xffd27d });
+      for (const [x, y, z] of [[-3.1, 2.8, 10], [3.1, 3.0, 2], [-3.3, 2.7, -8], [3.2, 3.1, -18], [-3.0, 2.9, -28], [3.0, 3.0, -35]]) {
+        const g = new THREE.Group(); g.position.set(x, y, z);
+        const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), lampMat);
+        const pl = new THREE.PointLight(0xffb85c, 4.0, 11);
+        g.add(bulb, pl); g.userData = { y, p: Math.random() * 6.28 };
+        outside.add(g); lamps.push(g);
+      }
+
+      const trunkMat = new THREE.MeshLambertMaterial({ color: 0x3d2d20 });
+      const leafMat = new THREE.MeshLambertMaterial({ color: 0x1d3625 });
+      for (let i = 0; i < 120; i++) {
+        const x = (Math.random() - 0.5) * 86, z = (Math.random() - 0.5) * 86 - 10;
+        if (isPathOrHouse(x, z, 1.8)) continue;
+        const t = new THREE.Group(); t.position.set(x, 0, z);
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 3.2, 6), trunkMat); tr.position.y = 1.6;
+        const lf = new THREE.Mesh(new THREE.ConeGeometry(1.7, 4.8, 6), leafMat); lf.position.y = 4.5;
+        t.add(tr, lf); outside.add(t); addBox(x, z, 0.45, 0.45);
+      }
+
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0x6b5b4b });
+      const roofMat = new THREE.MeshLambertMaterial({ color: 0x3c2d27 });
+      function makeHouse(x, z, glow) {
+        const g = new THREE.Group(); g.position.set(x, 0, z);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(6, 3.8, 5.4), wallMat); body.position.y = 1.9;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.7, 2.4, 4), roofMat); roof.position.y = 5.0; roof.rotation.y = Math.PI / 4;
+        g.add(body, roof);
+        if (glow) {
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.1), new THREE.MeshBasicMaterial({ color: 0xffd188, side: THREE.DoubleSide }));
+          win.position.set(x > 0 ? -3.05 : 3.05, 1.9, 1.2); win.rotation.y = Math.PI / 2;
+          g.add(win);
+          const wl = new THREE.PointLight(0xffb85c, 4.0, 9); wl.position.set(x > 0 ? -3.8 : 3.8, 1.9, 1.2);
+          g.add(wl);
+        }
+        outside.add(g); addBox(x, z, 3.4, 3.0);
+      }
+      makeHouse(-10, -2, true); makeHouse(10, -14, false); makeHouse(-10, -26, false);
+
+      const fogWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), new THREE.MeshBasicMaterial({ color: 0xb7c9d4, transparent: true, opacity: 0.32, side: THREE.DoubleSide }));
+      fogWall.position.set(0, 3.5, -39); outside.add(fogWall);
+
+      const room = new THREE.Group(); room.visible = false; scene.add(room);
+      const rFloor = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshLambertMaterial({ color: 0x3d2e20 })); rFloor.rotation.x = -Math.PI / 2; room.add(rFloor);
+      const table = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 1.0), roofMat); table.position.set(0, 0.9, -1.6); room.add(table);
+      room.add(new THREE.PointLight(0xffcb82, 2.5, 10));
+
+      const player = { x: 0, y: 1.65, z: 14, yaw: 0, pitch: 0 };
+      let joyX = 0, joyY = 0, joyId = null, joyCenter = { x: 0, y: 0 };
+      const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
+      joyZone.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; joyId = t.identifier; const r = joyZone.getBoundingClientRect(); joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, { passive: false });
+      joyZone.addEventListener('touchmove', e => {
+        e.preventDefault();
+        for (const t of e.changedTouches) if (t.identifier === joyId) {
+          const dx = t.clientX - joyCenter.x, dy = t.clientY - joyCenter.y, maxR = 40;
+          const ang = Math.atan2(dy, dx), d = Math.min(Math.hypot(dx, dy), maxR);
+          const kx = Math.cos(ang) * d, ky = Math.sin(ang) * d;
+          joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+          joyX = kx / maxR; joyY = ky / maxR;
+        }
+      }, { passive: false });
+      const endJoy = e => { for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(-50%, -50%)'; } };
+      joyZone.addEventListener('touchend', endJoy); joyZone.addEventListener('touchcancel', endJoy);
+
+      let lookId = null, lastLook = { x: 0, y: 0 };
+      canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (t.clientX > window.innerWidth * 0.3 && lookId === null) { lookId = t.identifier; lastLook = { x: t.clientX, y: t.clientY }; } }, { passive: true });
+      canvas.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === lookId) { player.yaw -= (t.clientX - lastLook.x) * 0.0055; player.pitch = Math.max(-0.9, Math.min(0.9, player.pitch - (t.clientY - lastLook.y) * 0.0045)); lastLook = { x: t.clientX, y: t.clientY }; } }, { passive: true });
+      canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; });
+
+      const hudItems = document.getElementById('hud-items'), hudGoal = document.getElementById('hud-goal');
+      const interactBtn = document.getElementById('interact-btn'), exitBtn = document.getElementById('exit-room-btn');
+      const noteModal = document.getElementById('note-modal'), toastEl = document.getElementById('toast');
+      const showToast = txt => { toastEl.textContent = txt; toastEl.classList.add('show'); setTimeout(() => toastEl.classList.remove('show'), 2200); };
+
+      const updateHUD = () => {
+        const bag = [];
+        if (state.hasLantern) bag.push('油灯');
+        if (state.hasShovel) bag.push('铁锹');
+        if (state.hasKey) bag.push('钥匙');
+        if (state.fragments) bag.push(`碎片(${state.fragments}/2)`);
+        hudItems.textContent = '物品：' + (bag.length ? bag.join('、') : '无');
+      };
+
+      let actionFn = null;
+      interactBtn.onclick = () => actionFn && actionFn();
+      exitBtn.onclick = () => { state.location = 'outside'; outside.visible = true; room.visible = false; player.x = state.savedPos.x; player.z = state.savedPos.z; player.yaw = state.savedYaw; exitBtn.style.display = 'none'; };
+      document.getElementById('note-leave-btn').onclick = () => { noteModal.style.display = 'none'; state.readNote = true; showToast('已记下：挖掘后院土坑'); };
+
+      const clock = new THREE.Clock();
+      let frame = 0;
+      function loop() {
+        requestAnimationFrame(loop);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        const mf = -joyY, mr = joyX;
+        if (Math.hypot(mf, mr) > 0.05 && noteModal.style.display !== 'flex') {
+          const nx = player.x + (-Math.sin(player.yaw) * mf + Math.cos(player.yaw) * mr) * 5 * dt;
+          const nz = player.z + (-Math.cos(player.yaw) * mf - Math.sin(player.yaw) * mr) * 5 * dt;
+          if (state.location !== 'outside') {
+            player.x = Math.max(-2.8, Math.min(2.8, nx)); player.z = Math.max(-2.6, Math.min(2.8, nz));
+          } else {
+            const blocked = colliders.some(b => nx > b.minX - 0.5 && nx < b.maxX + 0.5 && nz > b.minZ - 0.5 && nz < b.maxZ + 0.5);
+            if (!blocked) { player.x = nx; player.z = Math.max(-37.5, nz); }
+          }
+        }
+
+        camera.position.set(player.x, player.y, player.z);
+        camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
+
+        for (const l of lamps) l.position.y = l.userData.y + Math.sin(t * 1.4 + l.userData.p) * 0.25;
+        for (const s of shrubs) s.rotation.z = Math.sin(t * 1.8 + s.userData.phase) * 0.06;
+
+        if (state.location === 'outside' && (frame++ % 2 === 0)) {
+          for (let i = 0; i < grassData.length; i++) {
+            const d = grassData[i];
+            if ((d.x - player.x) ** 2 + (d.z - player.z) ** 2 > 1200) continue;
+            dummy.position.set(d.x, 0, d.z);
+            dummy.rotation.set(0, d.rotY, Math.sin(t * 2.1 + d.phase) * 0.14);
+            dummy.scale.set(1, d.sy, 1); dummy.updateMatrix();
+            grassInst.setMatrixAt(i, dummy.matrix);
+          }
+          grassInst.instanceMatrix.needsUpdate = true;
+        }
+
+        actionFn = null;
+        if (state.location === 'outside' && Math.hypot(player.x + 6.8, player.z + 2) < 3.0) {
+          actionFn = () => { state.savedPos.set(player.x, player.y, player.z); state.savedYaw = player.yaw; state.location = 'room'; outside.visible = false; room.visible = true; player.x = 0; player.z = 1.8; player.yaw = 0; exitBtn.style.display = 'block'; };
+          interactBtn.textContent = '进入'; interactBtn.style.display = 'block';
+        } else if (state.location === 'room' && Math.hypot(player.x, player.z + 1.2) < 2.2) {
+          actionFn = () => { state.hasLantern = true; state.hasShovel = true; noteModal.style.display = 'flex'; updateHUD(); hudGoal.textContent = '目标：已拿到油灯与铁锹，去后院挖掘'; };
+          interactBtn.textContent = '查看纸条与拿工具'; interactBtn.style.display = 'block';
+        } else {
+          interactBtn.style.display = 'none';
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      updateHUD();
+      loop();
+    }
   </script>
 </body>
 </html>
