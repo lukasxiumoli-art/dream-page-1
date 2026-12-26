@@ -52,7 +52,7 @@
     #toast.show { opacity: 1; }
 
     #interact-btn {
-      position: fixed; bottom: 26%; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 28%; left: 50%; transform: translateX(-50%);
       background: rgba(30, 26, 20, 0.94); color: #ffe4a3;
       border: 1.5px solid #e6be6a; border-radius: 24px;
       padding: 10px 24px; font-size: 15px; font-weight: bold;
@@ -79,19 +79,19 @@
     }
 
     #joystick-zone {
-      position: fixed; bottom: 72px; left: 26px; width: 112px; height: 112px;
+      position: fixed; bottom: 84px; left: 22px; width: 108px; height: 108px;
       border-radius: 50%; background: rgba(255, 255, 255, 0.08);
       border: 1.5px solid rgba(255, 255, 255, 0.24); z-index: 12; touch-action: none;
     }
     #joystick-knob {
-      position: absolute; top: 50%; left: 50%; width: 46px; height: 46px;
+      position: absolute; top: 50%; left: 50%; width: 44px; height: 44px;
       border-radius: 50%; background: rgba(246, 211, 139, 0.48);
       border: 1.5px solid rgba(255, 235, 190, 0.75);
       transform: translate(-50%, -50%); pointer-events: none;
     }
 
     #look-hint {
-      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
       color: rgba(255,255,255,0.58); font-size: 11px; pointer-events: none; z-index: 10;
       white-space: nowrap;
     }
@@ -105,19 +105,20 @@
     #transition-screen h1 { font-size: 38px; letter-spacing: 8px; margin-bottom: 12px; font-weight: normal; }
     #transition-screen p { font-size: 14px; color: #b8a782; letter-spacing: 3px; }
 
+    /* 底部花纹物品栏：左副手（独立） + 中5格主栏 + 右背包（独立） */
     #hotbar-wrap {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 14px; z-index: 20;
+      display: flex; align-items: center; gap: 16px; z-index: 20;
       pointer-events: auto;
     }
     .slot-ornate {
       position: relative; width: 46px; height: 46px;
-      background: rgba(20, 18, 16, 0.84);
+      background: rgba(20, 18, 16, 0.86);
       border: 1.5px solid #c9a45c;
       border-radius: 5px;
       box-shadow: inset 0 0 0 2px rgba(201, 164, 92, 0.22), 0 4px 12px rgba(0, 0, 0, 0.65);
       display: flex; align-items: center; justify-content: center;
-      color: #f4e2b8; font-size: 20px; cursor: pointer;
+      color: #f4e2b8; cursor: pointer;
     }
     .slot-ornate::before, .slot-ornate::after,
     .slot-ornate .c-bl, .slot-ornate .c-br {
@@ -130,9 +131,9 @@
     .slot-ornate .c-br   { bottom: 2px; right: 2px; border-width: 0 1.5px 1.5px 0; }
 
     #main-hotbar {
-      display: flex; gap: 0;
+      display: flex; gap: 2px;
       border: 1.5px solid #c9a45c; border-radius: 5px;
-      background: rgba(20, 18, 16, 0.84);
+      background: rgba(20, 18, 16, 0.86);
       box-shadow: inset 0 0 0 2px rgba(201, 164, 92, 0.2), 0 4px 12px rgba(0, 0, 0, 0.65);
       padding: 0; position: relative;
     }
@@ -146,21 +147,22 @@
       box-shadow: inset 0 0 10px rgba(255, 214, 130, 0.45);
     }
     .slot-tag {
-      position: absolute; bottom: 1px; right: 4px;
-      font-size: 9px; color: #e6c680; opacity: 0.85;
+      position: absolute; bottom: 1px; right: 3px;
+      font-size: 9px; color: #e6c680; opacity: 0.9;
     }
 
     #bag-modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       display: none; align-items: center; justify-content: center; z-index: 40;
     }
     #bag-panel {
-      width: 286px; max-width: 88vw; background: rgba(28, 24, 20, 0.96);
+      width: 304px; max-width: 90vw; background: rgba(28, 24, 20, 0.97);
       border: 2px solid #c9a45c; border-radius: 10px; padding: 16px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), inset 0 0 0 3px rgba(201, 164, 92, 0.18);
       color: #f4e2b8; text-align: center;
     }
-    #bag-panel h3 { font-size: 15px; letter-spacing: 3px; color: #f0cf86; margin-bottom: 12px; }
+    #bag-panel h3 { font-size: 15px; letter-spacing: 3px; color: #f0cf86; margin-bottom: 6px; }
+    #bag-tip { font-size: 11px; color: #c7b48a; margin-bottom: 12px; }
     #bag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
     #bag-close-btn {
       background: #423322; color: #f7e9c6; border: 1px solid #c9a45c;
@@ -177,7 +179,7 @@
     <div class="title">梦页 · 第一关</div>
     <div id="hud-items">物品：无</div>
     <div id="hud-goal">目标：寻找森林里亮着微光的异常房屋</div>
-    <div id="hud-meta" class="meta">建模档位：全境雾气 + 草稿还原</div>
+    <div id="hud-meta" class="meta">建模档位：全境雾气 + 手绘图标</div>
   </div>
 
   <button id="exit-room-btn">离开房间</button>
@@ -208,13 +210,14 @@
 
     <div id="bag-btn" class="slot-ornate" title="打开背包">
       <span class="c-bl"></span><span class="c-br"></span>
-      <span>🎒</span>
+      <span id="bag-icon"></span>
     </div>
   </div>
 
   <div id="bag-modal">
     <div id="bag-panel">
       <h3>随身背包</h3>
+      <div id="bag-tip">主栏与背包独立：打开时点主栏可存入，点背包可取出</div>
       <div id="bag-grid"></div>
       <button id="bag-close-btn">关闭</button>
     </div>
@@ -227,7 +230,6 @@
     <h1>第二关</h1>
     <p>迷雾散去，梦境仍在继续……</p>
   </div>
-
   <script>
     const errorBox = document.getElementById('error-box');
     function showError(msg) {
@@ -236,6 +238,17 @@
     }
     window.addEventListener('error', e => showError(e.message || '脚本错误'));
     window.addEventListener('unhandledrejection', e => showError((e.reason && e.reason.message) || '异步加载失败'));
+
+    const ICONS = {
+      lantern: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#e5be6a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6a4 4 0 0 1 8 0"/><path d="M11 9h14l-2 3H13l-2-3Z"/><path d="M13 12h10v14H13z"/><path d="M18 15c2 2.5 2 5 0 7-2-2-2-4.5 0-7Z" fill="rgba(255,195,90,0.4)"/><path d="M10 27h16l-2 3H12l-2-3Z"/><path d="M11 12c-3 4-3 11 0 15M25 12c3 4 3 11 0 15"/></svg>`,
+      shovel: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="#d9b26f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 5h7v7h-2V7h-5V5Z"/><path d="M26 8 15 21"/><path d="M10 19l10 7-5 8-8-5 3-10Z" fill="rgba(155,165,175,0.28)"/></svg>`,
+      key: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" stroke="#e6c680" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="18" r="5"/><path d="M16 18h13M24 18v5M28 18v4"/></svg>`,
+      map: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" stroke="#e6c680" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l7-3 8 4 7-3v18l-7 3-8-4-7 3V10Z"/><path d="M14 7v18M22 11v18"/></svg>`,
+      frag: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" stroke="#e6c680" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h13l5 5v17H9V7Z"/><path d="M13 15h10M13 20h8"/></svg>`,
+      bag: `<svg viewBox="0 0 36 36" width="26" height="26" fill="none" stroke="#f0cf86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10a4 4 0 0 1 8 0"/><path d="M10 13h16l2 17H8l2-17Z"/><path d="M10 19h16"/><rect x="16" y="17" width="4" height="4" rx="1"/></svg>`
+    };
+    const ITEM_NAMES = { lantern: '油灯', shovel: '铁锹', key: '钥匙', frag: '碎片', map: '地图' };
+    document.getElementById('bag-icon').innerHTML = ICONS.bag;
 
     function loadThreeWithFallback(cb) {
       const urls = [
@@ -307,6 +320,7 @@
         }
         const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3); return tex;
       }
+
       function makeDirtTex() {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
         const ctx = c.getContext('2d');
@@ -335,107 +349,61 @@
         const ctx = c.getContext('2d');
         ctx.clearRect(0, 0, 256, 256);
         for (let i = 0; i < 14; i++) {
-          const t = i / 13;
-          const baseX = 98 + t * 60 + (Math.random() - 0.5) * 10;
-          const spread = (t - 0.5) * 185 + (Math.random() - 0.5) * 28;
-          const tipX = baseX + spread;
-          const tipY = 24 + Math.random() * 78;
-          const w = 6 + Math.random() * 5;
+          const t = i / 13, baseX = 98 + t * 60 + (Math.random() - 0.5) * 10;
+          const spread = (t - 0.5) * 185 + (Math.random() - 0.5) * 28, tipX = baseX + spread, tipY = 24 + Math.random() * 78, w = 6 + Math.random() * 5;
           const grad = ctx.createLinearGradient(baseX, 250, tipX, tipY);
-          grad.addColorStop(0, '#223324');
-          grad.addColorStop(0.55, i % 2 === 0 ? '#496b45' : '#3d5c3a');
-          grad.addColorStop(1, '#79996d');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.moveTo(baseX - w, 250);
-          ctx.quadraticCurveTo(baseX + spread * 0.35 - w * 0.5, (250 + tipY) * 0.52, tipX, tipY);
-          ctx.quadraticCurveTo(baseX + spread * 0.35 + w * 0.5, (250 + tipY) * 0.52 + 6, baseX + w, 250);
-          ctx.closePath();
-          ctx.fill();
+          grad.addColorStop(0, '#223324'); grad.addColorStop(0.55, i % 2 === 0 ? '#496b45' : '#3d5c3a'); grad.addColorStop(1, '#79996d');
+          ctx.fillStyle = grad; ctx.beginPath();
+          ctx.moveTo(baseX - w, 250); ctx.quadraticCurveTo(baseX + spread * 0.35 - w * 0.5, (250 + tipY) * 0.52, tipX, tipY);
+          ctx.quadraticCurveTo(baseX + spread * 0.35 + w * 0.5, (250 + tipY) * 0.52 + 6, baseX + w, 250); ctx.closePath(); ctx.fill();
         }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
       }
 
       function makeFoxtailTex() {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, 256, 256);
-        const leaves = [
-          { x: 122, cx: 88, cy: 190, tx: 46, ty: 158, w: 6 },
-          { x: 134, cx: 168, cy: 186, tx: 212, ty: 162, w: 6 },
-          { x: 128, cx: 108, cy: 205, tx: 76, ty: 222, w: 5 }
-        ];
-        leaves.forEach(l => {
-          ctx.fillStyle = '#486944';
-          ctx.beginPath();
-          ctx.moveTo(l.x - l.w, 250); ctx.quadraticCurveTo(l.cx, l.cy, l.tx, l.ty);
-          ctx.quadraticCurveTo(l.cx + 6, l.cy + 10, l.x + l.w, 250); ctx.closePath(); ctx.fill();
-        });
-        const stalks = [
-          { x0: 126, cx: 120, cy: 140, x1: 146, y1: 66, angle: 0.48, len: 52, r: 16 },
-          { x0: 130, cx: 138, cy: 160, x1: 102, y1: 98, angle: -0.42, len: 42, r: 13 }
-        ];
-        stalks.forEach(s => {
-          ctx.strokeStyle = '#5e7a4f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(s.x0, 250); ctx.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1); ctx.stroke();
+        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 256);
+        for (const l of [{ x: 122, cx: 88, cy: 190, tx: 46, ty: 158, w: 6 }, { x: 134, cx: 168, cy: 186, tx: 212, ty: 162, w: 6 }, { x: 128, cx: 108, cy: 205, tx: 76, ty: 222, w: 5 }]) {
+          ctx.fillStyle = '#486944'; ctx.beginPath(); ctx.moveTo(l.x - l.w, 250); ctx.quadraticCurveTo(l.cx, l.cy, l.tx, l.ty); ctx.quadraticCurveTo(l.cx + 6, l.cy + 10, l.x + l.w, 250); ctx.closePath(); ctx.fill();
+        }
+        for (const s of [{ x0: 126, cx: 120, cy: 140, x1: 146, y1: 66, angle: 0.48, len: 52, r: 16 }, { x0: 130, cx: 138, cy: 160, x1: 102, y1: 98, angle: -0.42, len: 42, r: 13 }]) {
+          ctx.strokeStyle = '#5e7a4f'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(s.x0, 250); ctx.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1); ctx.stroke();
           ctx.save(); ctx.translate(s.x1, s.y1); ctx.rotate(s.angle);
-          const coreGrad = ctx.createLinearGradient(0, 10, 0, -s.len);
-          coreGrad.addColorStop(0, '#8f8458'); coreGrad.addColorStop(0.6, '#c8b98a'); coreGrad.addColorStop(1, '#dfd2ab');
-          ctx.fillStyle = coreGrad;
-          ctx.beginPath(); ctx.ellipse(0, -s.len * 0.45, s.r * 0.55, s.len * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+          const coreGrad = ctx.createLinearGradient(0, 10, 0, -s.len); coreGrad.addColorStop(0, '#8f8458'); coreGrad.addColorStop(0.6, '#c8b98a'); coreGrad.addColorStop(1, '#dfd2ab');
+          ctx.fillStyle = coreGrad; ctx.beginPath(); ctx.ellipse(0, -s.len * 0.45, s.r * 0.55, s.len * 0.55, 0, 0, Math.PI * 2); ctx.fill();
           for (let i = 0; i < 140; i++) {
-            const py = 4 - Math.random() * (s.len + 4);
-            const t = Math.max(0, Math.min(1, -py / s.len));
-            const widthFactor = Math.sin(t * Math.PI);
-            const px = (Math.random() - 0.5) * s.r * 0.9 * (0.4 + widthFactor * 0.6);
-            const side = px >= 0 ? 1 : -1;
-            const hairLen = (6 + Math.random() * 8) * (0.5 + widthFactor * 0.5);
-            ctx.strokeStyle = Math.random() > 0.35 ? '#e6dbb8' : '#b8a675';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + side * hairLen, py - hairLen * 0.55); ctx.stroke();
+            const py = 4 - Math.random() * (s.len + 4), t = Math.max(0, Math.min(1, -py / s.len)), wf = Math.sin(t * Math.PI);
+            const px = (Math.random() - 0.5) * s.r * 0.9 * (0.4 + wf * 0.6), side = px >= 0 ? 1 : -1, hl = (6 + Math.random() * 8) * (0.5 + wf * 0.5);
+            ctx.strokeStyle = Math.random() > 0.35 ? '#e6dbb8' : '#b8a675'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + side * hl, py - hl * 0.55); ctx.stroke();
           }
           ctx.restore();
-        });
+        }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
       }
 
       function makeShrubLeafTex() {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, 256, 256);
+        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 256);
         const palette = ['#1d3020', '#2b452d', '#3e613b', '#567c4e', '#769c66'];
         for (let i = 0; i < 190; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const dist = Math.pow(Math.random(), 0.72) * 96;
-          const x = 128 + Math.cos(ang) * dist;
-          const y = 132 + Math.sin(ang) * dist * 0.86;
-          const lightScore = (1 - y / 256) * 0.7 + (dist / 100) * 0.3;
-          const idx = Math.min(palette.length - 1, Math.max(0, Math.floor(lightScore * palette.length + (Math.random() - 0.5) * 1.4)));
-          ctx.fillStyle = palette[idx];
-          ctx.save(); ctx.translate(x, y); ctx.rotate(Math.random() * Math.PI);
-          ctx.beginPath(); ctx.ellipse(0, 0, 10 + Math.random() * 8, 5 + Math.random() * 4, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+          const ang = Math.random() * Math.PI * 2, dist = Math.pow(Math.random(), 0.72) * 96, x = 128 + Math.cos(ang) * dist, y = 132 + Math.sin(ang) * dist * 0.86;
+          const idx = Math.min(palette.length - 1, Math.max(0, Math.floor(((1 - y / 256) * 0.7 + (dist / 100) * 0.3) * palette.length + (Math.random() - 0.5) * 1.4)));
+          ctx.fillStyle = palette[idx]; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.random() * Math.PI); ctx.beginPath(); ctx.ellipse(0, 0, 10 + Math.random() * 8, 5 + Math.random() * 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
       }
 
       function makePineNeedleTex() {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, 256, 256);
-        ctx.strokeStyle = '#3b2d22'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(128, 246); ctx.lineTo(128, 22); ctx.stroke();
-        const needleColors = ['#1e3328', '#2a4536', '#385945', '#4c7056'];
+        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 256);
+        ctx.strokeStyle = '#3b2d22'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(128, 246); ctx.lineTo(128, 22); ctx.stroke();
+        const cols = ['#1e3328', '#2a4536', '#385945', '#4c7056'];
         for (let y = 236; y > 20; y -= 5) {
-          const progress = (236 - y) / 216;
-          const span = (1 - progress * 0.78) * 108;
-          for (let side = -1; side <= 1; side += 2) {
-            for (let k = 0; k < 4; k++) {
-              const len = span * (0.45 + Math.random() * 0.55);
-              ctx.strokeStyle = needleColors[Math.floor(Math.random() * needleColors.length)];
-              ctx.lineWidth = 1.8 + Math.random() * 1.1;
-              ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(128 + side * len, y - len * (0.35 + Math.random() * 0.35)); ctx.stroke();
-            }
+          const span = (1 - ((236 - y) / 216) * 0.78) * 108;
+          for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 4; k++) {
+            const len = span * (0.45 + Math.random() * 0.55);
+            ctx.strokeStyle = cols[Math.floor(Math.random() * cols.length)]; ctx.lineWidth = 1.8 + Math.random() * 1.1;
+            ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(128 + side * len, y - len * (0.35 + Math.random() * 0.35)); ctx.stroke();
           }
         }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
@@ -447,33 +415,27 @@
       const pineNeedleMat = new THREE.MeshStandardMaterial({ map: makePineNeedleTex(), alphaTest: 0.28, side: THREE.DoubleSide, roughness: 0.92 });
 
       const state = {
-        location: 'outside',
-        savedOutsidePos: new THREE.Vector3(0, 1.65, 14),
-        savedOutsideYaw: 0,
+        location: 'outside', savedOutsidePos: new THREE.Vector3(0, 1.65, 14), savedOutsideYaw: 0,
         hasLantern: false, hasShovel: false, readNote: false,
         dugBackyard: false, isDigging: false, digTimer: 0, hasKey: false,
         unlockedHouse2: false, unlockedHouse3: false,
-        mapFragments: 0, hasFullMap: false, level2Triggered: false
+        mapFragments: 0, hasFullMap: false, level2Triggered: false,
+        hotbarSlots: [null, null, null, null, null],
+        bagSlots: Array(8).fill(null)
       };
 
       const colliders = [];
       const addBoxCollider = (x, z, hw, hd) => colliders.push({ minX: x - hw, maxX: x + hw, minZ: z - hd, maxZ: z + hd });
-
-      const outsideGroup = new THREE.Group();
-      scene.add(outsideGroup);
-
+      const outsideGroup = new THREE.Group(); scene.add(outsideGroup);
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 24, 24), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
       ground.rotation.x = -Math.PI / 2; outsideGroup.add(ground);
-
       const dirtRoad = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 84), new THREE.MeshStandardMaterial({ map: dirtTex, roughness: 1 }));
       dirtRoad.rotation.x = -Math.PI / 2; dirtRoad.position.set(0, 0.025, -16); outsideGroup.add(dirtRoad);
 
       const WIND_DIR = new THREE.Vector2(0.86, 0.5).normalize();
       const isOnPathOrBuilding = (x, z, m = 0) => {
         if (Math.abs(x) < 2.95 + m && z > -50 && z < 24) return true;
-        for (const [bx, bz] of [[-11.5, -2], [11.5, -14], [-11.5, -26]]) {
-          if (Math.abs(x - bx) < 4.2 + m && Math.abs(z - bz) < 4.5 + m) return true;
-        }
+        for (const [bx, bz] of [[-11.5, -2], [11.5, -14], [-11.5, -26]]) if (Math.abs(x - bx) < 4.2 + m && Math.abs(z - bz) < 4.5 + m) return true;
         return Math.hypot(x + 17.0, z + 2) < 2.1 + m;
       };
 
@@ -484,11 +446,9 @@
         if (isOnPathOrBuilding(x, z, 0.1)) continue;
         const g = new THREE.Group(); g.position.set(x, 0, z);
         const sc = (Math.abs(x) < 3.8 ? 0.55 : 0.78) + Math.random() * 0.45;
-        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 0.88 * sc, 2, 2), plainGrassMat);
-        p1.position.y = 0.42 * sc; p1.rotation.y = Math.random() * Math.PI;
+        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 0.88 * sc, 2, 2), plainGrassMat); p1.position.y = 0.42 * sc; p1.rotation.y = Math.random() * Math.PI;
         const p2 = p1.clone(); p2.rotation.y = p1.rotation.y + Math.PI / 2.1;
-        g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 };
-        outsideGroup.add(g); grassClusters.push(g); n++;
+        g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 }; outsideGroup.add(g); grassClusters.push(g); n++;
       }
 
       const foxtailMat = new THREE.MeshStandardMaterial({ map: foxtailTex, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.85 });
@@ -497,35 +457,23 @@
         if (isOnPathOrBuilding(x, z, 0.25)) continue;
         const g = new THREE.Group(); g.position.set(x, 0, z);
         const sc = (Math.abs(x) < 4.0 ? 0.72 : 0.92) + Math.random() * 0.42;
-        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 1.05 * sc, 2, 2), foxtailMat);
-        p1.position.y = 0.5 * sc; p1.rotation.y = Math.random() * Math.PI;
+        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 1.05 * sc, 2, 2), foxtailMat); p1.position.y = 0.5 * sc; p1.rotation.y = Math.random() * Math.PI;
         const p2 = p1.clone(); p2.rotation.y = p1.rotation.y + Math.PI / 2.3;
-        g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 };
-        outsideGroup.add(g); grassClusters.push(g); n++;
+        g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 }; outsideGroup.add(g); grassClusters.push(g); n++;
       }
 
-      const windPlants = [];
-      const flowerMat = new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xd9a84e, emissiveIntensity: 0.55 });
+      const windPlants = [], flowerMat = new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xd9a84e, emissiveIntensity: 0.55 });
       for (let i = 0, n = 0; i < 240 && n < 72; i++) {
         const x = (Math.random() - 0.5) * 70, z = (Math.random() - 0.5) * 70 - 12;
         if (isOnPathOrBuilding(x, z, 0.5)) continue;
-        const g = new THREE.Group(); g.position.set(x, 0, z);
-        g.scale.setScalar(0.72 + Math.random() * 0.55);
+        const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(0.72 + Math.random() * 0.55);
         for (let j = 0; j < 9; j++) {
-          const card = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.85), shrubLeafMat);
-          const a = (j / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-          const r = j < 3 ? 0.08 : 0.22;
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.85), shrubLeafMat), a = (j / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.4, r = j < 3 ? 0.08 : 0.22;
           card.position.set(Math.cos(a) * r, 0.36 + (j < 3 ? 0.14 : (Math.random() - 0.5) * 0.12), Math.sin(a) * r);
-          card.rotation.set((Math.random() - 0.5) * 0.65, a, (Math.random() - 0.5) * 0.45);
-          g.add(card);
+          card.rotation.set((Math.random() - 0.5) * 0.65, a, (Math.random() - 0.5) * 0.45); g.add(card);
         }
-        for (let b = 0; b < 3; b++) {
-          const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 6), flowerMat);
-          bloom.position.set((Math.random() - 0.5) * 0.6, 0.45 + Math.random() * 0.22, (Math.random() - 0.5) * 0.6);
-          g.add(bloom);
-        }
-        g.userData = { phase: Math.random() * 6.28, amp: 0.055 };
-        outsideGroup.add(g); windPlants.push(g); n++;
+        for (let b = 0; b < 3; b++) { const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 6), flowerMat); bloom.position.set((Math.random() - 0.5) * 0.6, 0.45 + Math.random() * 0.22, (Math.random() - 0.5) * 0.6); g.add(bloom); }
+        g.userData = { phase: Math.random() * 6.28, amp: 0.055 }; outsideGroup.add(g); windPlants.push(g); n++;
       }
 
       const floatingLamps = [];
@@ -539,145 +487,86 @@
         const cap = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.42), ironMat); cap.position.set(faceSign * 0.85, 3.52, 0);
         const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.3), glowMat); bulb.position.set(faceSign * 0.85, 3.28, 0);
         const pLight = new THREE.PointLight(0xffb85c, 4.6, 13, 1.45); pLight.position.set(faceSign * 0.85, 3.2, 0);
-        lamp.add(base, pole, arm, cap, bulb, pLight);
-        lamp.userData = { phase: Math.random() * 6.28 };
-        outsideGroup.add(lamp); floatingLamps.push(lamp);
+        lamp.add(base, pole, arm, cap, bulb, pLight); lamp.userData = { phase: Math.random() * 6.28 }; outsideGroup.add(lamp); floatingLamps.push(lamp);
       }
       [[-3.2, 10, 1], [3.2, 2, -1], [-3.2, -8, 1], [3.2, -18, -1], [-3.2, -28, 1], [3.2, -35, -1]].forEach(([x, z, s]) => createStreetLamp(x, z, s));
 
-      const pineScaleGeo = new THREE.BoxGeometry(0.055, 0.018, 0.068);
-      const pineScaleMatDark = new THREE.MeshStandardMaterial({ color: 0x4d3626, roughness: 0.92 });
-      const pineScaleMatLight = new THREE.MeshStandardMaterial({ color: 0x6b4d35, roughness: 0.88 });
-      const pineCoreMat = new THREE.MeshStandardMaterial({ color: 0x362418, roughness: 1 });
+      const pineScaleGeo = new THREE.BoxGeometry(0.055, 0.018, 0.068), pineScaleMatDark = new THREE.MeshStandardMaterial({ color: 0x4d3626, roughness: 0.92 }), pineScaleMatLight = new THREE.MeshStandardMaterial({ color: 0x6b4d35, roughness: 0.88 }), pineCoreMat = new THREE.MeshStandardMaterial({ color: 0x362418, roughness: 1 });
       function createPineCone() {
-        const cone = new THREE.Group();
-        cone.add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.22, 6), pineCoreMat));
-        const total = 34, goldenAngle = 2.39996;
-        for (let i = 0; i < total; i++) {
-          const t = i / (total - 1), y = -0.1 + t * 0.2;
-          const radius = Math.sin(t * Math.PI) * 0.062 + 0.018, ang = i * goldenAngle;
-          const scale = new THREE.Mesh(pineScaleGeo, i % 2 === 0 ? pineScaleMatDark : pineScaleMatLight);
-          scale.position.set(Math.cos(ang) * radius, y, Math.sin(ang) * radius);
-          scale.rotation.order = 'YXZ'; scale.rotation.y = -ang + Math.PI / 2; scale.rotation.x = 0.55 - t * 0.25;
-          scale.scale.setScalar(0.65 + Math.sin(t * Math.PI) * 0.55);
-          cone.add(scale);
+        const cone = new THREE.Group(); cone.add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.22, 6), pineCoreMat));
+        for (let i = 0; i < 34; i++) {
+          const t = i / 33, y = -0.1 + t * 0.2, radius = Math.sin(t * Math.PI) * 0.062 + 0.018, ang = i * 2.39996;
+          const sc = new THREE.Mesh(pineScaleGeo, i % 2 === 0 ? pineScaleMatDark : pineScaleMatLight);
+          sc.position.set(Math.cos(ang) * radius, y, Math.sin(ang) * radius); sc.rotation.order = 'YXZ'; sc.rotation.y = -ang + Math.PI / 2; sc.rotation.x = 0.55 - t * 0.25; sc.scale.setScalar(0.65 + Math.sin(t * Math.PI) * 0.55); cone.add(sc);
         }
         return cone;
       }
 
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 });
-      const windPines = [];
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 }), windPines = [];
       for (let i = 0; i < 110; i++) {
         const x = (Math.random() - 0.5) * 92, z = (Math.random() - 0.5) * 92 - 12;
         if (Math.abs(x) < 4.9 && z > -50 && z < 24) continue;
         if ([[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 7.2)) continue;
-        const sc = 0.85 + Math.random() * 0.65;
-        const tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(sc);
+        const sc = 0.85 + Math.random() * 0.65, tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(sc);
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 4.4, 8), trunkMat); tr.position.y = 2.2; tree.add(tr);
         const foliage = new THREE.Group(); foliage.position.y = 2.0;
         for (let tier = 0; tier < 5; tier++) {
-          const bLen = 2.15 - tier * 0.33, bCount = tier === 4 ? 4 : 6;
-          const tierGroup = new THREE.Group(); tierGroup.position.y = tier * 0.92;
+          const bLen = 2.15 - tier * 0.33, bCount = tier === 4 ? 4 : 6, tierGroup = new THREE.Group(); tierGroup.position.y = tier * 0.92;
           for (let k = 0; k < bCount; k++) {
-            const ang = (k / bCount) * Math.PI * 2 + tier * 0.55;
-            const branch = new THREE.Mesh(new THREE.PlaneGeometry(bLen, 1.05), pineNeedleMat);
-            branch.position.set(Math.cos(ang) * (bLen * 0.38), 0, Math.sin(ang) * (bLen * 0.38));
-            branch.rotation.order = 'YXZ'; branch.rotation.y = -ang + Math.PI / 2; branch.rotation.x = 1.05 + tier * 0.04;
-            tierGroup.add(branch);
+            const ang = (k / bCount) * Math.PI * 2 + tier * 0.55, branch = new THREE.Mesh(new THREE.PlaneGeometry(bLen, 1.05), pineNeedleMat);
+            branch.position.set(Math.cos(ang) * (bLen * 0.38), 0, Math.sin(ang) * (bLen * 0.38)); branch.rotation.order = 'YXZ'; branch.rotation.y = -ang + Math.PI / 2; branch.rotation.x = 1.05 + tier * 0.04; tierGroup.add(branch);
           }
-          tierGroup.userData = { phase: Math.random() * 6.28, amp: 0.02 + tier * 0.008 };
-          foliage.add(tierGroup); windPines.push(tierGroup);
+          tierGroup.userData = { phase: Math.random() * 6.28, amp: 0.02 + tier * 0.008 }; foliage.add(tierGroup); windPines.push(tierGroup);
         }
-        for (let c = 0; c < 2; c++) {
-          const cone = createPineCone(), ca = c * Math.PI + Math.random() * 1.2;
-          cone.position.set(Math.cos(ca) * 0.58, 2.35 + c * 0.55, Math.sin(ca) * 0.58);
-          cone.rotation.z = 0.2; tree.add(cone);
-        }
+        for (let c = 0; c < 2; c++) { const cone = createPineCone(), ca = c * Math.PI + Math.random() * 1.2; cone.position.set(Math.cos(ca) * 0.58, 2.35 + c * 0.55, Math.sin(ca) * 0.58); cone.rotation.z = 0.2; tree.add(cone); }
         tree.add(foliage); outsideGroup.add(tree); addBoxCollider(x, z, 0.45 * sc, 0.45 * sc);
       }
 
-      const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
-      const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.85 });
-      const doorMat = new THREE.MeshStandardMaterial({ color: 0x573e2b, roughness: 0.8 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 }), roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 }), trimMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.85 }), doorMat = new THREE.MeshStandardMaterial({ color: 0x573e2b, roughness: 0.8 });
       function buildHouse(x, z, rotY, isGlow) {
         const hGroup = new THREE.Group(); hGroup.position.set(x, 0, z); hGroup.rotation.y = rotY;
-        const w = 6.2, h = 3.9, d = 5.6;
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat); body.position.y = h / 2; hGroup.add(body);
+        const w = 6.2, h = 3.9, d = 5.6, body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat); body.position.y = h / 2; hGroup.add(body);
         const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.18, 1.5), roofMat); porchRoof.position.set(-0.9, 2.45, d / 2 + 0.72); porchRoof.rotation.x = 0.14; hGroup.add(porchRoof);
-        [[-1.9, d / 2 + 1.35], [0.1, d / 2 + 1.35]].forEach(([px, pz]) => {
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.45, 8), trimMat); post.position.set(px, 1.22, pz); hGroup.add(post);
-        });
+        for (const [px, pz] of [[-1.9, d / 2 + 1.35], [0.1, d / 2 + 1.35]]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.45, 8), trimMat); post.position.set(px, 1.22, pz); hGroup.add(post); }
         const roof = new THREE.Mesh(new THREE.ConeGeometry(5.0, 2.6, 4), roofMat); roof.position.y = h + 1.25; roof.rotation.y = Math.PI / 4; hGroup.add(roof);
         const door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.2, 0.16), doorMat); door.position.set(-0.9, 1.1, d / 2 + 0.06); hGroup.add(door);
         const frame = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.3, 0.16), trimMat); frame.position.set(1.35, 1.88, d / 2 + 0.05); hGroup.add(frame);
         if (isGlow) {
-          const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.05), new THREE.MeshBasicMaterial({ color: 0xffd188, side: THREE.DoubleSide }));
-          glow.position.set(1.35, 1.88, d / 2 + 0.14); hGroup.add(glow);
+          const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 1.05), new THREE.MeshBasicMaterial({ color: 0xffd188, side: THREE.DoubleSide })); glow.position.set(1.35, 1.88, d / 2 + 0.14); hGroup.add(glow);
           const wl = new THREE.PointLight(0xffb85c, 4.5, 10); wl.position.set(1.35, 1.9, d / 2 + 1.2); hGroup.add(wl);
         }
         outsideGroup.add(hGroup);
-        if (Math.abs(Math.sin(rotY)) > 0.7) addBoxCollider(x, z, d / 2 + 0.4, w / 2 + 0.4);
-        else addBoxCollider(x, z, w / 2 + 0.4, d / 2 + 0.4);
+        if (Math.abs(Math.sin(rotY)) > 0.7) addBoxCollider(x, z, d / 2 + 0.4, w / 2 + 0.4); else addBoxCollider(x, z, w / 2 + 0.4, d / 2 + 0.4);
       }
-      buildHouse(-11.5, -2, Math.PI / 2, true);
-      buildHouse(11.5, -14, -Math.PI / 2, false);
-      buildHouse(-11.5, -26, Math.PI / 2, false);
+      buildHouse(-11.5, -2, Math.PI / 2, true); buildHouse(11.5, -14, -Math.PI / 2, false); buildHouse(-11.5, -26, Math.PI / 2, false);
       const fogWallGroup = new THREE.Group();
-      for (let i = 0; i < 4; i++) {
-        const p = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), new THREE.MeshBasicMaterial({ color: 0x6f7b82, transparent: true, opacity: 0.24 + i * 0.07, side: THREE.DoubleSide }));
-        p.position.set(0, 3.8, -42 - i * 1.2); fogWallGroup.add(p);
-      }
+      for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), new THREE.MeshBasicMaterial({ color: 0x6f7b82, transparent: true, opacity: 0.24 + i * 0.07, side: THREE.DoubleSide })); p.position.set(0, 3.8, -42 - i * 1.2); fogWallGroup.add(p); }
       outsideGroup.add(fogWallGroup);
 
       const pitGroup = new THREE.Group(); pitGroup.position.set(-17.0, 0.03, -2);
       const soilMound = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.48, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0x453526, roughness: 1 }));
-      const backyardChest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.64), new THREE.MeshStandardMaterial({ color: 0x6b472a }));
-      backyardChest.position.y = 0.29; backyardChest.visible = false;
+      const backyardChest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.64), new THREE.MeshStandardMaterial({ color: 0x6b472a })); backyardChest.position.y = 0.29; backyardChest.visible = false;
       pitGroup.add(soilMound, backyardChest); outsideGroup.add(pitGroup);
 
-      const dirtDebris = [];
-      const debrisGeo = new THREE.BoxGeometry(0.12, 0.09, 0.12);
-      const debrisMat = new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 1 });
-      for (let i = 0; i < 14; i++) {
-        const m = new THREE.Mesh(debrisGeo, debrisMat); m.visible = false;
-        m.userData = { vx: 0, vy: 0, vz: 0 };
-        pitGroup.add(m); dirtDebris.push(m);
-      }
+      const dirtDebris = [], debrisGeo = new THREE.BoxGeometry(0.12, 0.09, 0.12), debrisMat = new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 1 });
+      for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(debrisGeo, debrisMat); m.visible = false; m.userData = { vx: 0, vy: 0, vz: 0 }; pitGroup.add(m); dirtDebris.push(m); }
 
       function createLanternMesh() {
-        const g = new THREE.Group();
-        const brass = new THREE.MeshStandardMaterial({ color: 0xb48f4d, metalness: 0.72, roughness: 0.34 });
-        const ventMat = new THREE.MeshStandardMaterial({ color: 0x261d14, roughness: 0.9 });
-        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.24, 16), new THREE.MeshStandardMaterial({ color: 0xfff3d4, transparent: true, opacity: 0.42 }));
-        glass.position.y = 0.17;
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.09, 16), brass);
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.055, 16), brass); collar.position.y = 0.305;
+        const g = new THREE.Group(), brass = new THREE.MeshStandardMaterial({ color: 0xb48f4d, metalness: 0.72, roughness: 0.34 }), ventMat = new THREE.MeshStandardMaterial({ color: 0x261d14, roughness: 0.9 });
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.24, 16), new THREE.MeshStandardMaterial({ color: 0xfff3d4, transparent: true, opacity: 0.42 })); glass.position.y = 0.17;
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.09, 16), brass), collar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.055, 16), brass); collar.position.y = 0.305;
         const cap = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.11, 16), brass); cap.position.y = 0.37;
         const flame = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 10), new THREE.MeshBasicMaterial({ color: 0xffb83d })); flame.position.y = 0.19;
         g.add(base, glass, collar, cap, flame);
-        for (let k = 0; k < 8; k++) {
-          const ang = (k / 8) * Math.PI * 2;
-          const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.062, 8), ventMat);
-          hole.rotation.z = Math.PI / 2; hole.rotation.y = ang;
-          hole.position.set(Math.cos(ang) * 0.126, 0.305, Math.sin(ang) * 0.126);
-          g.add(hole);
-        }
-        const guardCurve = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0.15, 0.04, 0), new THREE.Vector3(0.24, 0.16, 0),
-          new THREE.Vector3(0.22, 0.32, 0), new THREE.Vector3(0.09, 0.41, 0)
-        ]);
-        const guardGeo = new THREE.TubeGeometry(guardCurve, 16, 0.016, 8, false);
-        const guardR = new THREE.Mesh(guardGeo, brass);
-        const guardL = new THREE.Mesh(guardGeo, brass); guardL.scale.x = -1;
+        for (let k = 0; k < 8; k++) { const ang = (k / 8) * Math.PI * 2, hole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.062, 8), ventMat); hole.rotation.z = Math.PI / 2; hole.rotation.y = ang; hole.position.set(Math.cos(ang) * 0.126, 0.305, Math.sin(ang) * 0.126); g.add(hole); }
+        const guardGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.15, 0.04, 0), new THREE.Vector3(0.24, 0.16, 0), new THREE.Vector3(0.22, 0.32, 0), new THREE.Vector3(0.09, 0.41, 0)]), 16, 0.016, 8, false);
+        const guardR = new THREE.Mesh(guardGeo, brass), guardL = new THREE.Mesh(guardGeo, brass); guardL.scale.x = -1;
         const bail = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.015, 8, 18, Math.PI), brass); bail.position.y = 0.42;
         g.add(guardR, guardL, bail); g.userData.flame = flame; return g;
       }
 
       function createShovelMesh() {
-        const g = new THREE.Group();
-        const wood = new THREE.MeshStandardMaterial({ color: 0x735234, roughness: 0.88 });
-        const steel = new THREE.MeshStandardMaterial({ color: 0x8d959e, metalness: 0.78, roughness: 0.35 });
+        const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x735234, roughness: 0.88 }), steel = new THREE.MeshStandardMaterial({ color: 0x8d959e, metalness: 0.78, roughness: 0.35 });
         const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 1.05, 12), wood); shaft.position.y = 0.56;
         const dTop = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.032, 0.04), wood); dTop.position.y = 1.24;
         const dSideR = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.04), wood); dSideR.position.set(0.095, 1.16, 0);
@@ -701,36 +590,26 @@
 
       function createWindowedInterior(cx, cz, yaw) {
         const inter = new THREE.Group(); inter.position.set(cx, 0, cz); inter.rotation.y = yaw;
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.2), new THREE.MeshStandardMaterial({ color: 0x4d3c2c, roughness: 0.9 }));
-        floor.rotation.x = -Math.PI / 2; floor.position.y = 0.05; inter.add(floor);
-        addWindowWall(inter, -2.8, 0, 0, Math.PI / 2, 5.2, 3.2, 2.2, 1.35);
-        addWindowWall(inter, 2.8, 0, 0, -Math.PI / 2, 5.2, 3.2, 2.2, 1.35);
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.2), new THREE.MeshStandardMaterial({ color: 0x4d3c2c, roughness: 0.9 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.05; inter.add(floor);
+        addWindowWall(inter, -2.8, 0, 0, Math.PI / 2, 5.2, 3.2, 2.2, 1.35); addWindowWall(inter, 2.8, 0, 0, -Math.PI / 2, 5.2, 3.2, 2.2, 1.35);
         const backWall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.2, 0.22), wallMat); backWall.position.set(0, 1.6, -2.6); inter.add(backWall);
-        inter.add(new THREE.PointLight(0xffcb82, 2.4, 10));
-        inter.visible = false; outsideGroup.add(inter); return inter;
+        inter.add(new THREE.PointLight(0xffcb82, 2.4, 10)); inter.visible = false; outsideGroup.add(inter); return inter;
       }
 
       const house1Inter = createWindowedInterior(-11.5, -2, Math.PI / 2);
       const tTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.1), trimMat); tTop.position.set(0, 0.92, -1.0); house1Inter.add(tTop);
       const tableLantern = createLanternMesh(); tableLantern.position.set(-0.55, 1.0, -1.0); house1Inter.add(tableLantern);
-      const tableNote = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.56), new THREE.MeshStandardMaterial({ color: 0xf4e6c4, emissive: 0x3a2e18 }));
-      tableNote.position.set(0.3, 1.01, -0.95); tableNote.rotation.y = 0.2; house1Inter.add(tableNote);
+      const tableNote = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.56), new THREE.MeshStandardMaterial({ color: 0xf4e6c4, emissive: 0x3a2e18 })); tableNote.position.set(0.3, 1.01, -0.95); tableNote.rotation.y = 0.2; house1Inter.add(tableNote);
       const tableShovel = createShovelMesh(); tableShovel.scale.setScalar(0.8); tableShovel.position.set(1.3, 0.15, -1.0); tableShovel.rotation.z = 0.15; house1Inter.add(tableShovel);
 
       const house2Inter = createWindowedInterior(11.5, -14, -Math.PI / 2);
-      const chest2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 0.7), new THREE.MeshStandardMaterial({ color: 0x6b472a }));
-      chest2.position.set(0, 0.36, -1.1); house2Inter.add(chest2); house2Inter.userData.opened = false;
-
+      const chest2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 0.7), new THREE.MeshStandardMaterial({ color: 0x6b472a })); chest2.position.set(0, 0.36, -1.1); house2Inter.add(chest2); house2Inter.userData.opened = false;
       const house3Inter = createWindowedInterior(-11.5, -26, Math.PI / 2);
-      const chest3 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 0.7), new THREE.MeshStandardMaterial({ color: 0x6b472a }));
-      chest3.position.set(0, 0.36, -1.1); house3Inter.add(chest3); house3Inter.userData.opened = false;
+      const chest3 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 0.7), new THREE.MeshStandardMaterial({ color: 0x6b472a })); chest3.position.set(0, 0.36, -1.1); house3Inter.add(chest3); house3Inter.userData.opened = false;
 
       const heldLantern = createLanternMesh(); heldLantern.scale.setScalar(0.68); heldLantern.position.set(-0.42, -0.34, -0.78); heldLantern.visible = false;
-      const heldLanternLight = new THREE.PointLight(0xffb454, 4.4, 13, 1.35); heldLanternLight.position.set(0, 0.25, 0); heldLantern.add(heldLanternLight);
-      camera.add(heldLantern);
-
-      const heldShovel = createShovelMesh(); heldShovel.scale.setScalar(0.55); heldShovel.position.set(0.44, -0.44, -0.82); heldShovel.rotation.set(0.28, -0.22, -0.28); heldShovel.visible = false;
-      camera.add(heldShovel);
+      const heldLanternLight = new THREE.PointLight(0xffb454, 4.4, 13, 1.35); heldLanternLight.position.set(0, 0.25, 0); heldLantern.add(heldLanternLight); camera.add(heldLantern);
+      const heldShovel = createShovelMesh(); heldShovel.scale.setScalar(0.55); heldShovel.position.set(0.44, -0.44, -0.82); heldShovel.rotation.set(0.28, -0.22, -0.28); heldShovel.visible = false; camera.add(heldShovel);
 
       const player = { x: 0, y: 1.65, z: 14, yaw: 0, pitch: 0 };
       let joyX = 0, joyY = 0, isMoving = false, walkTime = 0, joyId = null, joyCenter = { x: 0, y: 0 };
@@ -739,11 +618,9 @@
       joyZone.addEventListener('touchmove', e => {
         e.preventDefault();
         for (const t of e.changedTouches) if (t.identifier === joyId) {
-          const dx = t.clientX - joyCenter.x, dy = t.clientY - joyCenter.y, maxR = 40;
-          const ang = Math.atan2(dy, dx), d = Math.min(Math.hypot(dx, dy), maxR);
+          const dx = t.clientX - joyCenter.x, dy = t.clientY - joyCenter.y, maxR = 40, ang = Math.atan2(dy, dx), d = Math.min(Math.hypot(dx, dy), maxR);
           const kx = Math.cos(ang) * d, ky = Math.sin(ang) * d;
-          joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
-          joyX = kx / maxR; joyY = ky / maxR;
+          joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`; joyX = kx / maxR; joyY = ky / maxR;
         }
       }, { passive: false });
       const endJoy = e => { for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(-50%, -50%)'; } };
@@ -757,85 +634,90 @@
       const hudItems = document.getElementById('hud-items'), hudGoal = document.getElementById('hud-goal'), hudMeta = document.getElementById('hud-meta');
       const toastEl = document.getElementById('toast'), interactBtn = document.getElementById('interact-btn'), exitRoomBtn = document.getElementById('exit-room-btn');
       const noteModal = document.getElementById('note-modal'), transitionScreen = document.getElementById('transition-screen');
+      const bagModal = document.getElementById('bag-modal'), bagGrid = document.getElementById('bag-grid');
 
       let toastTimer = null;
       function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500); }
+
+      function renderHotbar() {
+        const offIcon = document.getElementById('offhand-icon');
+        if (offIcon) offIcon.innerHTML = state.hasLantern ? ICONS.lantern : '';
+        document.querySelectorAll('#main-hotbar .slot-ornate').forEach((slot, idx) => {
+          const id = state.hotbarSlots[idx];
+          slot.querySelector('.item-icon').innerHTML = id ? ICONS[id] : '';
+        });
+      }
+
+      function giveItem(id) {
+        if (id === 'lantern') { state.hasLantern = true; updateHUD(); return; }
+        const emptyHot = state.hotbarSlots.findIndex(x => x === null);
+        if (emptyHot !== -1) state.hotbarSlots[emptyHot] = id;
+        else {
+          const emptyBag = state.bagSlots.findIndex(x => x === null);
+          if (emptyBag === -1) return showToast('物品栏和背包都满了！');
+          state.bagSlots[emptyBag] = id;
+          showToast('物品栏已满，已自动放入背包');
+        }
+        if (id === 'shovel') state.hasShovel = true;
+        if (id === 'key') state.hasKey = true;
+        if (id === 'map') state.hasFullMap = true;
+        updateHUD();
+      }
+
+      function openBag() {
+        bagGrid.innerHTML = '';
+        state.bagSlots.forEach((id, i) => {
+          const cell = document.createElement('div'); cell.className = 'slot-ornate'; cell.style.margin = '0 auto';
+          cell.innerHTML = `<span class="c-bl"></span><span class="c-br"></span>${id ? `${ICONS[id]}<span class="slot-tag">${ITEM_NAMES[id]}</span>` : ''}`;
+          cell.onclick = () => {
+            if (!id) return;
+            const emptyHot = state.hotbarSlots.findIndex(x => x === null);
+            if (emptyHot === -1) return showToast('主物品栏已满');
+            state.hotbarSlots[emptyHot] = id; state.bagSlots[i] = null;
+            renderHotbar(); openBag();
+          };
+          bagGrid.appendChild(cell);
+        });
+        bagModal.style.display = 'flex';
+      }
+
+      document.querySelectorAll('#main-hotbar .slot-ornate').forEach((slot, idx) => {
+        slot.onclick = () => {
+          if (bagModal.style.display === 'flex') {
+            const id = state.hotbarSlots[idx], emptyBag = state.bagSlots.findIndex(x => x === null);
+            if (!id) return;
+            if (emptyBag === -1) return showToast('背包已满');
+            state.bagSlots[emptyBag] = id; state.hotbarSlots[idx] = null;
+            renderHotbar(); openBag(); return;
+          }
+          document.querySelectorAll('#main-hotbar .slot-ornate').forEach(s => s.classList.remove('active'));
+          slot.classList.add('active');
+        };
+      });
+      document.getElementById('bag-btn').onclick = openBag;
+      document.getElementById('bag-close-btn').onclick = () => { bagModal.style.display = 'none'; };
+
       function updateHUD() {
-        const bag = [];
-        if (state.hasLantern) bag.push('油灯(左下)'); if (state.hasShovel) bag.push('铲子(右下)'); if (state.hasKey) bag.push('生锈钥匙');
-        if (state.hasFullMap) bag.push('完整地图'); else if (state.mapFragments > 0) bag.push(`地图碎片(${state.mapFragments}/2)`);
-        hudItems.textContent = '物品：' + (bag.length ? bag.join('、') : '无');
+        const names = state.hotbarSlots.filter(Boolean).map(id => ITEM_NAMES[id]);
+        if (state.hasLantern) names.unshift('油灯(副手)');
+        hudItems.textContent = '物品栏：' + (names.length ? names.join('、') : '无');
         if (!state.readNote) hudGoal.textContent = '目标：进入亮着窗的房子，查看桌上的纸条';
         else if (!state.hasShovel) hudGoal.textContent = '目标：拿取桌旁铁锹';
         else if (!state.dugBackyard) hudGoal.textContent = '目标：离开房间去1号屋后院挖掘土坑';
         else if (!state.hasKey) hudGoal.textContent = '目标：打开后院箱子获取钥匙';
         else if (!state.hasFullMap) hudGoal.textContent = `目标：打开其余两栋屋子集齐地图(${state.mapFragments}/2)`;
         else hudGoal.textContent = '目标：迷雾已散！沿小土路走出森林';
-
-        const offIcon = document.getElementById('offhand-icon');
-        if (offIcon) offIcon.textContent = state.hasLantern ? '🏮' : '';
-        const mainItems = [];
-        if (state.hasShovel) mainItems.push('⛏️');
-        if (state.hasKey) mainItems.push('🗝️');
-        if (state.hasFullMap) mainItems.push('🗺️');
-        else if (state.mapFragments > 0) {
-          for (let i = 0; i < state.mapFragments; i++) mainItems.push('📜');
-        }
-        document.querySelectorAll('#main-hotbar .slot-ornate').forEach((slot, idx) => {
-          const span = slot.querySelector('.item-icon');
-          if (span) span.textContent = mainItems[idx] || '';
-        });
+        renderHotbar();
       }
 
-      document.querySelectorAll('#main-hotbar .slot-ornate').forEach(slot => {
-        slot.onclick = () => {
-          document.querySelectorAll('#main-hotbar .slot-ornate').forEach(s => s.classList.remove('active'));
-          slot.classList.add('active');
-        };
-      });
-      const bagModal = document.getElementById('bag-modal');
-      const bagGrid = document.getElementById('bag-grid');
-      document.getElementById('bag-btn').onclick = () => {
-        const list = [];
-        if (state.hasLantern) list.push({ icon: '🏮', name: '油灯' });
-        if (state.hasShovel) list.push({ icon: '⛏️', name: '铁锹' });
-        if (state.hasKey) list.push({ icon: '🗝️', name: '钥匙' });
-        if (state.hasFullMap) list.push({ icon: '🗺️', name: '完整地图' });
-        else if (state.mapFragments > 0) list.push({ icon: '📜', name: `碎片${state.mapFragments}/2` });
-        bagGrid.innerHTML = '';
-        for (let i = 0; i < 8; i++) {
-          const cell = document.createElement('div');
-          cell.className = 'slot-ornate';
-          cell.style.margin = '0 auto';
-          cell.innerHTML = `<span class="c-bl"></span><span class="c-br"></span>${list[i] ? `<span>${list[i].icon}</span><span class="slot-tag">${list[i].name}</span>` : ''}`;
-          bagGrid.appendChild(cell);
-        }
-        bagModal.style.display = 'flex';
-      };
-      document.getElementById('bag-close-btn').onclick = () => { bagModal.style.display = 'none'; };
-
-      const roomAnchors = {
-        house1: { x: -11.5, z: -0.6, yaw: Math.PI },
-        house2: { x: 11.5, z: -12.6, yaw: Math.PI },
-        house3: { x: -11.5, z: -24.6, yaw: Math.PI }
-      };
-
+      const roomAnchors = { house1: { x: -11.5, z: -0.6, yaw: Math.PI }, house2: { x: 11.5, z: -12.6, yaw: Math.PI }, house3: { x: -11.5, z: -24.6, yaw: Math.PI } };
       function enterRoom(name) {
-        state.savedOutsidePos.set(player.x, player.y, player.z); state.savedOutsideYaw = player.yaw;
-        state.location = name;
+        state.savedOutsidePos.set(player.x, player.y, player.z); state.savedOutsideYaw = player.yaw; state.location = name;
         house1Inter.visible = name === 'house1'; house2Inter.visible = name === 'house2'; house3Inter.visible = name === 'house3';
-        const a = roomAnchors[name];
-        player.x = a.x; player.z = a.z; player.yaw = a.yaw; player.pitch = -0.06;
-        exitRoomBtn.style.display = 'block';
-        showToast('已进入室内，透过镂空窗框可见外面');
+        const a = roomAnchors[name]; player.x = a.x; player.z = a.z; player.yaw = a.yaw; player.pitch = -0.06;
+        exitRoomBtn.style.display = 'block'; showToast('已进入室内，透过镂空窗框可见外面');
       }
-
-      function exitRoom() {
-        state.location = 'outside';
-        house1Inter.visible = house2Inter.visible = house3Inter.visible = false;
-        player.x = state.savedOutsidePos.x; player.z = state.savedOutsidePos.z; player.yaw = state.savedOutsideYaw;
-        exitRoomBtn.style.display = 'none';
-      }
+      function exitRoom() { state.location = 'outside'; house1Inter.visible = house2Inter.visible = house3Inter.visible = false; player.x = state.savedOutsidePos.x; player.z = state.savedOutsidePos.z; player.yaw = state.savedOutsideYaw; exitRoomBtn.style.display = 'none'; }
       exitRoomBtn.onclick = exitRoom;
       document.getElementById('note-leave-btn').onclick = () => { noteModal.style.display = 'none'; if (!state.readNote) { state.readNote = true; showToast('已记下：去1号屋后院挖掘土坑'); updateHUD(); } };
 
@@ -843,13 +725,7 @@
         if (!state.hasShovel) return showToast('需要铁锹才能挖掘！');
         if (state.isDigging || state.dugBackyard) return;
         state.isDigging = true; state.digTimer = 1.25; heldShovel.visible = true;
-        dirtDebris.forEach((m, i) => {
-          const ang = (i / dirtDebris.length) * Math.PI * 2;
-          m.position.set(0, 0.15, 0); m.visible = true;
-          m.userData.vx = Math.cos(ang) * (1.2 + Math.random() * 1.4);
-          m.userData.vy = 2.6 + Math.random() * 1.8;
-          m.userData.vz = Math.sin(ang) * (1.2 + Math.random() * 1.4);
-        });
+        dirtDebris.forEach((m, i) => { const ang = (i / dirtDebris.length) * Math.PI * 2; m.position.set(0, 0.15, 0); m.visible = true; m.userData.vx = Math.cos(ang) * (1.2 + Math.random() * 1.4); m.userData.vy = 2.6 + Math.random() * 1.8; m.userData.vz = Math.sin(ang) * (1.2 + Math.random() * 1.4); });
         showToast('挥铲挖掘中……');
       }
 
@@ -860,101 +736,57 @@
         let prompt = null, action = null;
         if (state.location === 'outside') {
           if (Math.hypot(player.x + 8.3, player.z + 2) < 3.0) { prompt = '进入'; action = () => enterRoom('house1'); }
-          else if (state.readNote && !state.dugBackyard && !state.isDigging && Math.hypot(player.x + 17.0, player.z + 2) < 3.0) {
-            prompt = '挖掘'; action = startDigAnimation;
-          } else if (state.dugBackyard && !state.hasKey && Math.hypot(player.x + 17.0, player.z + 2) < 3.0) {
-            prompt = '打开箱子'; action = () => { state.hasKey = true; showToast('获得：生锈钥匙'); updateHUD(); };
-          } else if (Math.hypot(player.x - 8.3, player.z + 14) < 3.0) {
-            prompt = state.unlockedHouse2 ? '进入' : (state.hasKey ? '用钥匙开门' : '门锁着');
-            action = () => { if (!state.unlockedHouse2 && !state.hasKey) return showToast('需要钥匙才能打开'); state.unlockedHouse2 = true; enterRoom('house2'); };
-          } else if (Math.hypot(player.x + 8.3, player.z + 26) < 3.0) {
-            prompt = state.unlockedHouse3 ? '进入' : (state.hasKey ? '用钥匙开门' : '门锁着');
-            action = () => { if (!state.unlockedHouse3 && !state.hasKey) return showToast('需要钥匙才能打开'); state.unlockedHouse3 = true; enterRoom('house3'); };
-          }
+          else if (state.readNote && !state.dugBackyard && !state.isDigging && Math.hypot(player.x + 17.0, player.z + 2) < 3.0) { prompt = '挖掘'; action = startDigAnimation; }
+          else if (state.dugBackyard && !state.hasKey && Math.hypot(player.x + 17.0, player.z + 2) < 3.0) { prompt = '打开箱子'; action = () => { giveItem('key'); showToast('获得：生锈钥匙'); }; }
+          else if (Math.hypot(player.x - 8.3, player.z + 14) < 3.0) { prompt = state.unlockedHouse2 ? '进入' : (state.hasKey ? '用钥匙开门' : '门锁着'); action = () => { if (!state.unlockedHouse2 && !state.hasKey) return showToast('需要钥匙才能打开'); state.unlockedHouse2 = true; enterRoom('house2'); }; }
+          else if (Math.hypot(player.x + 8.3, player.z + 26) < 3.0) { prompt = state.unlockedHouse3 ? '进入' : (state.hasKey ? '用钥匙开门' : '门锁着'); action = () => { if (!state.unlockedHouse3 && !state.hasKey) return showToast('需要钥匙才能打开'); state.unlockedHouse3 = true; enterRoom('house3'); }; }
         } else if (state.location === 'house1') {
-          if (!state.hasLantern && Math.hypot(player.x + 12.05, player.z + 1.6) < 1.9) {
-            prompt = '拿起油灯'; action = () => { state.hasLantern = true; tableLantern.visible = false; heldLantern.visible = true; showToast('已拿起油灯（左下角）'); updateHUD(); };
-          } else if (Math.hypot(player.x + 11.2, player.z + 1.55) < 1.9) {
-            prompt = '查看纸条'; action = () => { noteModal.style.display = 'flex'; };
-          } else if (!state.hasShovel && Math.hypot(player.x + 10.2, player.z + 1.6) < 2.0) {
-            prompt = '拿取铁锹'; action = () => { state.hasShovel = true; tableShovel.visible = false; heldShovel.visible = true; showToast('已拿取铁锹（右下角）'); updateHUD(); };
-          }
+          if (!state.hasLantern && Math.hypot(player.x + 12.05, player.z + 1.6) < 1.9) { prompt = '拿起油灯'; action = () => { tableLantern.visible = false; heldLantern.visible = true; giveItem('lantern'); showToast('已拿起油灯（副手）'); }; }
+          else if (Math.hypot(player.x + 11.2, player.z + 1.55) < 1.9) { prompt = '查看纸条'; action = () => { noteModal.style.display = 'flex'; }; }
+          else if (!state.hasShovel && Math.hypot(player.x + 10.2, player.z + 1.6) < 2.0) { prompt = '拿取铁锹'; action = () => { tableShovel.visible = false; heldShovel.visible = true; giveItem('shovel'); showToast('已拿取铁锹'); }; }
         } else {
-          const inter = state.location === 'house2' ? house2Inter : house3Inter;
-          const a = roomAnchors[state.location];
+          const inter = state.location === 'house2' ? house2Inter : house3Inter, a = roomAnchors[state.location];
           if (!inter.userData.opened && Math.hypot(player.x - a.x, player.z - (a.z - 1.1)) < 2.2) {
             prompt = '打开箱子';
-            action = () => { inter.userData.opened = true; state.mapFragments++; if (state.mapFragments >= 2) { state.hasFullMap = true; fogWallGroup.visible = false; showToast('集齐地图碎片，迷雾已散！'); } else showToast(`获得地图碎片 (${state.mapFragments}/2)`); updateHUD(); };
+            action = () => {
+              inter.userData.opened = true; state.mapFragments++;
+              if (state.mapFragments >= 2) {
+                const fi = state.hotbarSlots.indexOf('frag');
+                if (fi !== -1) state.hotbarSlots[fi] = 'map';
+                else { const bi = state.bagSlots.indexOf('frag'); if (bi !== -1) state.bagSlots[bi] = 'map'; else giveItem('map'); }
+                state.hasFullMap = true; fogWallGroup.visible = false; updateHUD(); showToast('集齐地图碎片，迷雾已散！');
+              } else { giveItem('frag'); showToast(`获得地图碎片 (${state.mapFragments}/2)`); }
+            };
           }
         }
         if (prompt) { interactBtn.textContent = prompt; interactBtn.style.display = 'block'; currentAction = action; } else { interactBtn.style.display = 'none'; currentAction = null; }
       }
 
-      const clock = new THREE.Clock();
-      let metaUpdated = false;
+      const clock = new THREE.Clock(); let metaUpdated = false;
       function animate() {
         requestAnimationFrame(animate);
-        const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
-        const mf = -joyY, mr = joyX;
+        const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, mf = -joyY, mr = joyX;
         if (Math.hypot(mf, mr) > 0.05 && noteModal.style.display !== 'flex' && bagModal.style.display !== 'flex' && !state.level2Triggered) {
-          const nx = player.x + (-Math.sin(player.yaw) * mf + Math.cos(player.yaw) * mr) * 5 * dt;
-          const nz = player.z + (-Math.cos(player.yaw) * mf - Math.sin(player.yaw) * mr) * 5 * dt;
-          if (state.location !== 'outside') {
-            const a = roomAnchors[state.location];
-            player.x = Math.max(a.x - 2.1, Math.min(a.x + 2.1, nx));
-            player.z = Math.max(a.z - 1.9, Math.min(a.z + 1.8, nz));
-          } else {
-            const blocked = colliders.some(b => nx > b.minX - 0.45 && nx < b.maxX + 0.45 && nz > b.minZ - 0.45 && nz < b.maxZ + 0.45);
-            if (!blocked) { player.x = nx; player.z = Math.max(state.hasFullMap ? -48 : -38.5, nz); }
-            if (state.hasFullMap && player.z < -42) { state.level2Triggered = true; transitionScreen.classList.add('active'); }
-          }
+          const nx = player.x + (-Math.sin(player.yaw) * mf + Math.cos(player.yaw) * mr) * 5 * dt, nz = player.z + (-Math.cos(player.yaw) * mf - Math.sin(player.yaw) * mr) * 5 * dt;
+          if (state.location !== 'outside') { const a = roomAnchors[state.location]; player.x = Math.max(a.x - 2.1, Math.min(a.x + 2.1, nx)); player.z = Math.max(a.z - 1.9, Math.min(a.z + 1.8, nz)); }
+          else { const blocked = colliders.some(b => nx > b.minX - 0.45 && nx < b.maxX + 0.45 && nz > b.minZ - 0.45 && nz < b.maxZ + 0.45); if (!blocked) { player.x = nx; player.z = Math.max(state.hasFullMap ? -48 : -38.5, nz); } if (state.hasFullMap && player.z < -42) { state.level2Triggered = true; transitionScreen.classList.add('active'); } }
           isMoving = true; walkTime += dt * 7.5;
         } else isMoving = false;
-
-        camera.position.set(player.x, player.y + (isMoving ? Math.sin(walkTime) * 0.045 : 0), player.z);
-        camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
-
+        camera.position.set(player.x, player.y + (isMoving ? Math.sin(walkTime) * 0.045 : 0), player.z); camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
         for (const g of grassClusters) g.rotation.z = Math.sin(t * 2.0 + g.userData.phase) * 0.07 * WIND_DIR.x;
         for (const p of windPlants) { const ph = p.userData.phase + t * 1.75; p.rotation.z = Math.sin(ph) * p.userData.amp * WIND_DIR.x; p.rotation.x = Math.cos(ph * 0.85) * p.userData.amp * WIND_DIR.y; }
         for (const bp of windPines) { const ph = bp.userData.phase + t * 1.45; bp.rotation.z = Math.sin(ph) * bp.userData.amp * WIND_DIR.x; bp.rotation.x = Math.cos(ph * 0.9) * bp.userData.amp * WIND_DIR.y; }
-
         if (state.isDigging) {
-          state.digTimer -= dt;
-          const swing = Math.sin((1.25 - state.digTimer) * 20);
-          soilMound.position.x = swing * 0.06;
-          soilMound.position.y = Math.max(-0.14, soilMound.position.y - dt * 0.14);
-          dirtDebris.forEach(m => {
-            if (!m.visible) return;
-            m.position.x += m.userData.vx * dt; m.position.y += m.userData.vy * dt; m.position.z += m.userData.vz * dt;
-            m.userData.vy -= 9.5 * dt; m.rotation.x += dt * 8;
-          });
-          if (state.digTimer <= 0) {
-            state.isDigging = false; state.dugBackyard = true;
-            soilMound.position.set(0, -0.14, 0); backyardChest.visible = true;
-            dirtDebris.forEach(m => m.visible = false);
-            showToast('挖出了一个木头箱子！'); updateHUD();
-          }
+          state.digTimer -= dt; const swing = Math.sin((1.25 - state.digTimer) * 20); soilMound.position.x = swing * 0.06; soilMound.position.y = Math.max(-0.14, soilMound.position.y - dt * 0.14);
+          dirtDebris.forEach(m => { if (!m.visible) return; m.position.x += m.userData.vx * dt; m.position.y += m.userData.vy * dt; m.position.z += m.userData.vz * dt; m.userData.vy -= 9.5 * dt; m.rotation.x += dt * 8; });
+          if (state.digTimer <= 0) { state.isDigging = false; state.dugBackyard = true; soilMound.position.set(0, -0.14, 0); backyardChest.visible = true; dirtDebris.forEach(m => m.visible = false); showToast('挖出了一个木头箱子！'); updateHUD(); }
         }
-
-        if (heldLantern.visible) {
-          heldLantern.position.set(-0.42 + (isMoving ? Math.sin(walkTime) * 0.02 : 0), -0.34 + (isMoving ? Math.abs(Math.cos(walkTime)) * 0.025 : 0), -0.78);
-          heldLantern.userData.flame.scale.y = 1 + Math.sin(t * 16) * 0.22;
-        }
-        if (heldShovel.visible) {
-          const digPitch = state.isDigging ? Math.sin((1.25 - state.digTimer) * 20) * 0.65 : 0;
-          heldShovel.position.set(0.44 + (isMoving ? Math.cos(walkTime) * 0.02 : 0), -0.44 - Math.abs(digPitch) * 0.18, -0.82);
-          heldShovel.rotation.set(0.28 + digPitch, -0.22, -0.28);
-        }
+        if (heldLantern.visible) { heldLantern.position.set(-0.42 + (isMoving ? Math.sin(walkTime) * 0.02 : 0), -0.34 + (isMoving ? Math.abs(Math.cos(walkTime)) * 0.025 : 0), -0.78); heldLantern.userData.flame.scale.y = 1 + Math.sin(t * 16) * 0.22; }
+        if (heldShovel.visible) { const digPitch = state.isDigging ? Math.sin((1.25 - state.digTimer) * 20) * 0.65 : 0; heldShovel.position.set(0.44 + (isMoving ? Math.cos(walkTime) * 0.02 : 0), -0.44 - Math.abs(digPitch) * 0.18, -0.82); heldShovel.rotation.set(0.28 + digPitch, -0.22, -0.28); }
         if (tableLantern.visible) tableLantern.userData.flame.scale.y = 1 + Math.sin(t * 16) * 0.2;
-
-        checkInteractions();
-        renderer.render(scene, camera);
-        if (!metaUpdated) {
-          metaUpdated = true;
-          hudMeta.textContent = `三角面：${renderer.info.render.triangles.toLocaleString()} | 全境雾气+草稿还原`;
-        }
+        checkInteractions(); renderer.render(scene, camera);
+        if (!metaUpdated) { metaUpdated = true; hudMeta.textContent = `三角面：${renderer.info.render.triangles.toLocaleString()} | 手绘图标+独立背包`; }
       }
-
       window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
       updateHUD(); animate();
     }
