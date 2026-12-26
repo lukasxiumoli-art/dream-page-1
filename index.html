@@ -241,36 +241,121 @@
         const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(36, 36); return tex;
       }
 
-      function makeGrassTuftTex() {
+      function makePlainGrassTex() {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
         const ctx = c.getContext('2d');
         ctx.clearRect(0, 0, 256, 256);
-        const blades = [
-          { x: 128, tipX: 40, tipY: 74, w: 12 },
-          { x: 128, tipX: 70, tipY: 36, w: 11 },
-          { x: 128, tipX: 112, tipY: 18, w: 10 },
-          { x: 128, tipX: 148, tipY: 20, w: 10 },
-          { x: 128, tipX: 190, tipY: 42, w: 11 },
-          { x: 128, tipX: 216, tipY: 86, w: 12 }
-        ];
-        blades.forEach((b, i) => {
-          const grad = ctx.createLinearGradient(b.x, 248, b.tipX, b.tipY);
-          grad.addColorStop(0, '#2f4531'); grad.addColorStop(0.65, '#597852'); grad.addColorStop(1, '#849e76');
+        for (let i = 0; i < 14; i++) {
+          const t = i / 13;
+          const baseX = 98 + t * 60 + (Math.random() - 0.5) * 10;
+          const spread = (t - 0.5) * 185 + (Math.random() - 0.5) * 28;
+          const tipX = baseX + spread;
+          const tipY = 24 + Math.random() * 78;
+          const w = 6 + Math.random() * 5;
+          const grad = ctx.createLinearGradient(baseX, 250, tipX, tipY);
+          grad.addColorStop(0, '#223324');
+          grad.addColorStop(0.55, i % 2 === 0 ? '#496b45' : '#3d5c3a');
+          grad.addColorStop(1, '#79996d');
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.moveTo(b.x - b.w, 248);
-          ctx.quadraticCurveTo((b.x + b.tipX) * 0.5 - b.w * 0.4, (248 + b.tipY) * 0.5, b.tipX, b.tipY);
-          ctx.quadraticCurveTo((b.x + b.tipX) * 0.5 + b.w * 0.6, (248 + b.tipY) * 0.5 + 8, b.x + b.w, 248);
-          ctx.closePath(); ctx.fill();
-          if (i === 2 || i === 4) {
-            ctx.fillStyle = '#b4a277';
-            ctx.beginPath(); ctx.ellipse(b.tipX, b.tipY + 14, 7, 20, (b.tipX - 128) * 0.008, 0, Math.PI * 2); ctx.fill();
+          ctx.moveTo(baseX - w, 250);
+          ctx.quadraticCurveTo(baseX + spread * 0.35 - w * 0.5, (250 + tipY) * 0.52, tipX, tipY);
+          ctx.quadraticCurveTo(baseX + spread * 0.35 + w * 0.5, (250 + tipY) * 0.52 + 6, baseX + w, 250);
+          ctx.closePath();
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+      }
+
+      function makeFoxtailTex() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 256, 256);
+        const leaves = [
+          { x: 122, cx: 88, cy: 190, tx: 46, ty: 158, w: 6 },
+          { x: 134, cx: 168, cy: 186, tx: 212, ty: 162, w: 6 },
+          { x: 128, cx: 108, cy: 205, tx: 76, ty: 222, w: 5 }
+        ];
+        leaves.forEach(l => {
+          ctx.fillStyle = '#486944';
+          ctx.beginPath();
+          ctx.moveTo(l.x - l.w, 250); ctx.quadraticCurveTo(l.cx, l.cy, l.tx, l.ty);
+          ctx.quadraticCurveTo(l.cx + 6, l.cy + 10, l.x + l.w, 250); ctx.closePath(); ctx.fill();
+        });
+        const stalks = [
+          { x0: 126, cx: 120, cy: 140, x1: 146, y1: 66, angle: 0.48, len: 52, r: 16 },
+          { x0: 130, cx: 138, cy: 160, x1: 102, y1: 98, angle: -0.42, len: 42, r: 13 }
+        ];
+        stalks.forEach(s => {
+          ctx.strokeStyle = '#5e7a4f'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(s.x0, 250); ctx.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1); ctx.stroke();
+          ctx.save(); ctx.translate(s.x1, s.y1); ctx.rotate(s.angle);
+          const coreGrad = ctx.createLinearGradient(0, 10, 0, -s.len);
+          coreGrad.addColorStop(0, '#8f8458'); coreGrad.addColorStop(0.6, '#c8b98a'); coreGrad.addColorStop(1, '#dfd2ab');
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath(); ctx.ellipse(0, -s.len * 0.45, s.r * 0.55, s.len * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+          for (let i = 0; i < 140; i++) {
+            const py = 4 - Math.random() * (s.len + 4);
+            const t = Math.max(0, Math.min(1, -py / s.len));
+            const widthFactor = Math.sin(t * Math.PI);
+            const px = (Math.random() - 0.5) * s.r * 0.9 * (0.4 + widthFactor * 0.6);
+            const side = px >= 0 ? 1 : -1;
+            const hairLen = (6 + Math.random() * 8) * (0.5 + widthFactor * 0.5);
+            ctx.strokeStyle = Math.random() > 0.35 ? '#e6dbb8' : '#b8a675';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + side * hairLen, py - hairLen * 0.55); ctx.stroke();
           }
+          ctx.restore();
         });
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
       }
 
-      const wallTex = makeWallTex(), roofTex = makeRoofTex(), dirtTex = makeDirtTex(), grassTex = makeGrassTex(), tuftTex = makeGrassTuftTex();
+      function makeShrubLeafTex() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 256, 256);
+        const palette = ['#1d3020', '#2b452d', '#3e613b', '#567c4e', '#769c66'];
+        for (let i = 0; i < 190; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = Math.pow(Math.random(), 0.72) * 96;
+          const x = 128 + Math.cos(ang) * dist;
+          const y = 132 + Math.sin(ang) * dist * 0.86;
+          const lightScore = (1 - y / 256) * 0.7 + (dist / 100) * 0.3;
+          const idx = Math.min(palette.length - 1, Math.max(0, Math.floor(lightScore * palette.length + (Math.random() - 0.5) * 1.4)));
+          ctx.fillStyle = palette[idx];
+          ctx.save(); ctx.translate(x, y); ctx.rotate(Math.random() * Math.PI);
+          ctx.beginPath(); ctx.ellipse(0, 0, 10 + Math.random() * 8, 5 + Math.random() * 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+      }
+
+      function makePineNeedleTex() {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 256, 256);
+        ctx.strokeStyle = '#3b2d22'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(128, 246); ctx.lineTo(128, 22); ctx.stroke();
+        const needleColors = ['#1e3328', '#2a4536', '#385945', '#4c7056'];
+        for (let y = 236; y > 20; y -= 5) {
+          const progress = (236 - y) / 216;
+          const span = (1 - progress * 0.78) * 108;
+          for (let side = -1; side <= 1; side += 2) {
+            for (let k = 0; k < 4; k++) {
+              const len = span * (0.45 + Math.random() * 0.55);
+              ctx.strokeStyle = needleColors[Math.floor(Math.random() * needleColors.length)];
+              ctx.lineWidth = 1.8 + Math.random() * 1.1;
+              ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(128 + side * len, y - len * (0.35 + Math.random() * 0.35)); ctx.stroke();
+            }
+          }
+        }
+        const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+      }
+
+      const wallTex = makeWallTex(), roofTex = makeRoofTex(), dirtTex = makeDirtTex(), grassTex = makeGrassTex();
+      const plainGrassTex = makePlainGrassTex(), foxtailTex = makeFoxtailTex();
+      const shrubLeafMat = new THREE.MeshStandardMaterial({ map: makeShrubLeafTex(), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.9 });
+      const pineNeedleMat = new THREE.MeshStandardMaterial({ map: makePineNeedleTex(), alphaTest: 0.28, side: THREE.DoubleSide, roughness: 0.92 });
 
       const state = {
         location: 'outside',
@@ -303,39 +388,60 @@
         return Math.hypot(x + 17.0, z + 2) < 2.1 + m;
       };
 
-      // 弯叶草簇
-      const tuftMat = new THREE.MeshStandardMaterial({ map: tuftTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.86 });
+      // 密集普通草 + 狗尾巴草
+      const plainGrassMat = new THREE.MeshStandardMaterial({ map: plainGrassTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.88 });
       const grassClusters = [];
-      for (let i = 0, n = 0; i < 650 && n < 220; i++) {
+      for (let i = 0, n = 0; i < 900 && n < 260; i++) {
         const x = (Math.random() - 0.5) * 70, z = (Math.random() - 0.5) * 70 - 12;
-        if (isOnPathOrBuilding(x, z, 0.15)) continue;
+        if (isOnPathOrBuilding(x, z, 0.1)) continue;
         const g = new THREE.Group(); g.position.set(x, 0, z);
-        const sc = (Math.abs(x) < 3.8 ? 0.55 : 0.85) + Math.random() * 0.5;
-        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 0.95 * sc, 2, 2), tuftMat);
-        p1.position.y = 0.46 * sc; p1.rotation.y = Math.random() * Math.PI;
-        const p2 = p1.clone(); p2.rotation.y = p1.rotation.y + Math.PI / 2.2;
+        const sc = (Math.abs(x) < 3.8 ? 0.55 : 0.78) + Math.random() * 0.45;
+        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 0.88 * sc, 2, 2), plainGrassMat);
+        p1.position.y = 0.42 * sc; p1.rotation.y = Math.random() * Math.PI;
+        const p2 = p1.clone(); p2.rotation.y = p1.rotation.y + Math.PI / 2.1;
         g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 };
         outsideGroup.add(g); grassClusters.push(g); n++;
       }
 
-      // 灌木 + 花
+      const foxtailMat = new THREE.MeshStandardMaterial({ map: foxtailTex, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.85 });
+      for (let i = 0, n = 0; i < 400 && n < 80; i++) {
+        const x = (Math.random() - 0.5) * 66, z = (Math.random() - 0.5) * 66 - 12;
+        if (isOnPathOrBuilding(x, z, 0.25)) continue;
+        const g = new THREE.Group(); g.position.set(x, 0, z);
+        const sc = (Math.abs(x) < 4.0 ? 0.72 : 0.92) + Math.random() * 0.42;
+        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 1.05 * sc, 2, 2), foxtailMat);
+        p1.position.y = 0.5 * sc; p1.rotation.y = Math.random() * Math.PI;
+        const p2 = p1.clone(); p2.rotation.y = p1.rotation.y + Math.PI / 2.3;
+        g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 };
+        outsideGroup.add(g); grassClusters.push(g); n++;
+      }
+
+      // 立体叶片灌木丛
       const windPlants = [];
-      const shrubMat = new THREE.MeshStandardMaterial({ color: 0x344936, roughness: 0.92 });
       const flowerMat = new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xd9a84e, emissiveIntensity: 0.55 });
-      for (let i = 0, n = 0; i < 240 && n < 80; i++) {
+      for (let i = 0, n = 0; i < 240 && n < 72; i++) {
         const x = (Math.random() - 0.5) * 70, z = (Math.random() - 0.5) * 70 - 12;
-        if (isOnPathOrBuilding(x, z, 0.45)) continue;
-        const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(0.7 + Math.random() * 0.65);
-        const p1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.56, 2), shrubMat); p1.position.y = 0.35; p1.scale.set(1.25, 0.72, 1.0); g.add(p1);
-        for (let b = 0; b < 3; b++) {
-          const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), flowerMat);
-          bloom.position.set((Math.random() - 0.5) * 0.6, 0.48 + Math.random() * 0.14, (Math.random() - 0.5) * 0.6); g.add(bloom);
+        if (isOnPathOrBuilding(x, z, 0.5)) continue;
+        const g = new THREE.Group(); g.position.set(x, 0, z);
+        g.scale.setScalar(0.72 + Math.random() * 0.55);
+        for (let j = 0; j < 9; j++) {
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.85), shrubLeafMat);
+          const a = (j / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+          const r = j < 3 ? 0.08 : 0.22;
+          card.position.set(Math.cos(a) * r, 0.36 + (j < 3 ? 0.14 : (Math.random() - 0.5) * 0.12), Math.sin(a) * r);
+          card.rotation.set((Math.random() - 0.5) * 0.65, a, (Math.random() - 0.5) * 0.45);
+          g.add(card);
         }
-        g.userData = { phase: Math.random() * 6.28, amp: 0.05 };
+        for (let b = 0; b < 3; b++) {
+          const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 6), flowerMat);
+          bloom.position.set((Math.random() - 0.5) * 0.6, 0.45 + Math.random() * 0.22, (Math.random() - 0.5) * 0.6);
+          g.add(bloom);
+        }
+        g.userData = { phase: Math.random() * 6.28, amp: 0.055 };
         outsideGroup.add(g); windPlants.push(g); n++;
       }
 
-      // 路灯（严格排在道边，不杵进小屋）
+      // 路灯
       const floatingLamps = [];
       function createStreetLamp(x, z, faceSign) {
         const lamp = new THREE.Group(); lamp.position.set(x, 0, z);
@@ -353,30 +459,60 @@
       }
       [[-3.2, 10, 1], [3.2, 2, -1], [-3.2, -8, 1], [3.2, -18, -1], [-3.2, -28, 1], [3.2, -35, -1]].forEach(([x, z, s]) => createStreetLamp(x, z, s));
 
-      // 草稿风格分层松树（带针叶层叠与松果）
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 });
-      const pineMat1 = new THREE.MeshStandardMaterial({ color: 0x2d4336, roughness: 0.92 });
-      const pineMat2 = new THREE.MeshStandardMaterial({ color: 0x395243, roughness: 0.92 });
-      const coneMat = new THREE.MeshStandardMaterial({ color: 0x694e37, roughness: 0.92 });
-      for (let i = 0; i < 150; i++) {
-        const x = (Math.random() - 0.5) * 96, z = (Math.random() - 0.5) * 96 - 12;
-        if (Math.abs(x) < 4.8 && z > -50 && z < 24) continue;
-        if ([[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 7.2)) continue;
-        const sc = 0.85 + Math.random() * 0.72;
-        const tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(sc);
-        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 3.6, 10), trunkMat); tr.position.y = 1.8; tree.add(tr);
-        for (let tier = 0; tier < 5; tier++) {
-          const r = 1.95 - tier * 0.34;
-          const layer = new THREE.Mesh(new THREE.ConeGeometry(r, 1.55, 9), tier % 2 === 0 ? pineMat1 : pineMat2);
-          layer.position.y = 2.6 + tier * 0.92;
-          layer.rotation.y = tier * 0.5;
-          tree.add(layer);
+      // 立体鳞片松果
+      const pineScaleGeo = new THREE.BoxGeometry(0.055, 0.018, 0.068);
+      const pineScaleMatDark = new THREE.MeshStandardMaterial({ color: 0x4d3626, roughness: 0.92 });
+      const pineScaleMatLight = new THREE.MeshStandardMaterial({ color: 0x6b4d35, roughness: 0.88 });
+      const pineCoreMat = new THREE.MeshStandardMaterial({ color: 0x362418, roughness: 1 });
+      function createPineCone() {
+        const cone = new THREE.Group();
+        cone.add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.22, 6), pineCoreMat));
+        const total = 34, goldenAngle = 2.39996;
+        for (let i = 0; i < total; i++) {
+          const t = i / (total - 1), y = -0.1 + t * 0.2;
+          const radius = Math.sin(t * Math.PI) * 0.062 + 0.018, ang = i * goldenAngle;
+          const scale = new THREE.Mesh(pineScaleGeo, i % 2 === 0 ? pineScaleMatDark : pineScaleMatLight);
+          scale.position.set(Math.cos(ang) * radius, y, Math.sin(ang) * radius);
+          scale.rotation.order = 'YXZ'; scale.rotation.y = -ang + Math.PI / 2; scale.rotation.x = 0.55 - t * 0.25;
+          scale.scale.setScalar(0.65 + Math.sin(t * Math.PI) * 0.55);
+          cone.add(scale);
         }
-        const pineCone = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.16, 4, 8), coneMat); pineCone.position.set(0.85, 2.7, 0.35);
-        tree.add(pineCone); outsideGroup.add(tree); addBoxCollider(x, z, 0.45 * sc, 0.45 * sc);
+        return cone;
       }
 
-      // 草稿小屋（脊梁坡屋顶 + 门廊 + 侧窗）
+      // 细密松针松树 + 随风摆动枝层
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 });
+      const windPines = [];
+      for (let i = 0; i < 110; i++) {
+        const x = (Math.random() - 0.5) * 92, z = (Math.random() - 0.5) * 92 - 12;
+        if (Math.abs(x) < 4.9 && z > -50 && z < 24) continue;
+        if ([[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 7.2)) continue;
+        const sc = 0.85 + Math.random() * 0.65;
+        const tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(sc);
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 4.4, 8), trunkMat); tr.position.y = 2.2; tree.add(tr);
+        const foliage = new THREE.Group(); foliage.position.y = 2.0;
+        for (let tier = 0; tier < 5; tier++) {
+          const bLen = 2.15 - tier * 0.33, bCount = tier === 4 ? 4 : 6;
+          const tierGroup = new THREE.Group(); tierGroup.position.y = tier * 0.92;
+          for (let k = 0; k < bCount; k++) {
+            const ang = (k / bCount) * Math.PI * 2 + tier * 0.55;
+            const branch = new THREE.Mesh(new THREE.PlaneGeometry(bLen, 1.05), pineNeedleMat);
+            branch.position.set(Math.cos(ang) * (bLen * 0.38), 0, Math.sin(ang) * (bLen * 0.38));
+            branch.rotation.order = 'YXZ'; branch.rotation.y = -ang + Math.PI / 2; branch.rotation.x = 1.05 + tier * 0.04;
+            tierGroup.add(branch);
+          }
+          tierGroup.userData = { phase: Math.random() * 6.28, amp: 0.02 + tier * 0.008 };
+          foliage.add(tierGroup); windPines.push(tierGroup);
+        }
+        for (let c = 0; c < 2; c++) {
+          const cone = createPineCone(), ca = c * Math.PI + Math.random() * 1.2;
+          cone.position.set(Math.cos(ca) * 0.92, 2.35 + c * 0.55, Math.sin(ca) * 0.92);
+          cone.rotation.z = 0.2; tree.add(cone);
+        }
+        tree.add(foliage); outsideGroup.add(tree); addBoxCollider(x, z, 0.45 * sc, 0.45 * sc);
+      }
+
+      // 房屋
       const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
       const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 });
       const trimMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.85 });
@@ -405,7 +541,6 @@
       buildHouse(11.5, -14, -Math.PI / 2, false);
       buildHouse(-11.5, -26, Math.PI / 2, false);
 
-      // 远处浓雾幕墙（配合全境雾气）
       const fogWallGroup = new THREE.Group();
       for (let i = 0; i < 4; i++) {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), new THREE.MeshBasicMaterial({ color: 0x6f7b82, transparent: true, opacity: 0.24 + i * 0.07, side: THREE.DoubleSide }));
@@ -427,7 +562,6 @@
         pitGroup.add(m); dirtDebris.push(m);
       }
 
-      // 对称煤油灯 + 透气孔环
       function createLanternMesh() {
         const g = new THREE.Group();
         const brass = new THREE.MeshStandardMaterial({ color: 0xb48f4d, metalness: 0.72, roughness: 0.34 });
@@ -439,8 +573,6 @@
         const cap = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.11, 16), brass); cap.position.y = 0.37;
         const flame = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 10), new THREE.MeshBasicMaterial({ color: 0xffb83d })); flame.position.y = 0.19;
         g.add(base, glass, collar, cap, flame);
-
-        // 灯罩透气孔
         for (let k = 0; k < 8; k++) {
           const ang = (k / 8) * Math.PI * 2;
           const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.062, 8), ventMat);
@@ -448,7 +580,6 @@
           hole.position.set(Math.cos(ang) * 0.126, 0.305, Math.sin(ang) * 0.126);
           g.add(hole);
         }
-
         const guardCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(0.15, 0.04, 0), new THREE.Vector3(0.24, 0.16, 0),
           new THREE.Vector3(0.22, 0.32, 0), new THREE.Vector3(0.09, 0.41, 0)
@@ -460,7 +591,6 @@
         g.add(guardR, guardL, bail); g.userData.flame = flame; return g;
       }
 
-      // D 形把手铁锹
       function createShovelMesh() {
         const g = new THREE.Group();
         const wood = new THREE.MeshStandardMaterial({ color: 0x735234, roughness: 0.88 });
@@ -473,12 +603,9 @@
         g.add(shaft, dTop, dSideR, dSideL, blade); return g;
       }
 
-      // 真实镂空窗洞墙体（上下左右分块拼装，不挡住外面地图）
       function addWindowWall(parent, x, y, z, rotY, width, height, winW, winH) {
         const wg = new THREE.Group(); wg.position.set(x, y, z); wg.rotation.y = rotY;
-        const sideW = (width - winW) * 0.5;
-        const botH = (height - winH) * 0.45;
-        const topH = height - winH - botH;
+        const sideW = (width - winW) * 0.5, botH = (height - winH) * 0.45, topH = height - winH - botH;
         const leftP = new THREE.Mesh(new THREE.BoxGeometry(sideW, height, 0.22), wallMat); leftP.position.set(-width / 2 + sideW / 2, height / 2, 0);
         const rightP = new THREE.Mesh(new THREE.BoxGeometry(sideW, height, 0.22), wallMat); rightP.position.set(width / 2 - sideW / 2, height / 2, 0);
         const botP = new THREE.Mesh(new THREE.BoxGeometry(winW, botH, 0.22), wallMat); botP.position.set(0, botH / 2, 0);
@@ -486,8 +613,7 @@
         const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.26, 0.1, 0.34), trimMat); sill.position.set(0, botH, 0.04);
         const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.06, winH, 0.12), trimMat); mullion.position.set(0, botH + winH / 2, 0);
         const bar = new THREE.Mesh(new THREE.BoxGeometry(winW, 0.06, 0.12), trimMat); bar.position.set(0, botH + winH * 0.55, 0);
-        wg.add(leftP, rightP, botP, topP, sill, mullion, bar);
-        parent.add(wg);
+        wg.add(leftP, rightP, botP, topP, sill, mullion, bar); parent.add(wg);
       }
 
       function createWindowedInterior(cx, cz, yaw) {
@@ -516,7 +642,6 @@
       const chest3 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 0.7), new THREE.MeshStandardMaterial({ color: 0x6b472a }));
       chest3.position.set(0, 0.36, -1.1); house3Inter.add(chest3); house3Inter.userData.opened = false;
 
-      // 手持道具：油灯左下角，铲子右下角
       const heldLantern = createLanternMesh(); heldLantern.scale.setScalar(0.68); heldLantern.position.set(-0.42, -0.34, -0.78); heldLantern.visible = false;
       const heldLanternLight = new THREE.PointLight(0xffb454, 4.4, 13, 1.35); heldLanternLight.position.set(0, 0.25, 0); heldLantern.add(heldLanternLight);
       camera.add(heldLantern);
@@ -667,6 +792,7 @@
 
         for (const g of grassClusters) g.rotation.z = Math.sin(t * 2.0 + g.userData.phase) * 0.07 * WIND_DIR.x;
         for (const p of windPlants) { const ph = p.userData.phase + t * 1.75; p.rotation.z = Math.sin(ph) * p.userData.amp * WIND_DIR.x; p.rotation.x = Math.cos(ph * 0.85) * p.userData.amp * WIND_DIR.y; }
+        for (const bp of windPines) { const ph = bp.userData.phase + t * 1.45; bp.rotation.z = Math.sin(ph) * bp.userData.amp * WIND_DIR.x; bp.rotation.x = Math.cos(ph * 0.9) * bp.userData.amp * WIND_DIR.y; }
 
         if (state.isDigging) {
           state.digTimer -= dt;
@@ -701,7 +827,7 @@
         renderer.render(scene, camera);
         if (!metaUpdated) {
           metaUpdated = true;
-          hudMeta.textContent = `三角面：${renderer.info.render.triangles.toLocaleString()} | 全境雾气+窗框`;
+          hudMeta.textContent = `三角面：${renderer.info.render.triangles.toLocaleString()} | 全境雾气+草稿还原`;
         }
       }
 
