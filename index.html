@@ -79,12 +79,12 @@
     }
 
     #joystick-zone {
-      position: fixed; bottom: 84px; left: 22px; width: 108px; height: 108px;
+      position: fixed; bottom: 88px; left: 20px; width: 104px; height: 104px;
       border-radius: 50%; background: rgba(255, 255, 255, 0.08);
       border: 1.5px solid rgba(255, 255, 255, 0.24); z-index: 12; touch-action: none;
     }
     #joystick-knob {
-      position: absolute; top: 50%; left: 50%; width: 44px; height: 44px;
+      position: absolute; top: 50%; left: 50%; width: 42px; height: 42px;
       border-radius: 50%; background: rgba(246, 211, 139, 0.48);
       border: 1.5px solid rgba(255, 235, 190, 0.75);
       transform: translate(-50%, -50%); pointer-events: none;
@@ -92,7 +92,7 @@
 
     #look-hint {
       position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
-      color: rgba(255,255,255,0.58); font-size: 11px; pointer-events: none; z-index: 10;
+      color: rgba(255,255,255,0.62); font-size: 11px; pointer-events: none; z-index: 10;
       white-space: nowrap;
     }
 
@@ -105,25 +105,18 @@
     #transition-screen h1 { font-size: 38px; letter-spacing: 8px; margin-bottom: 12px; font-weight: normal; }
     #transition-screen p { font-size: 14px; color: #b8a782; letter-spacing: 3px; }
 
-    /* 底部花纹物品栏：左副手（独立） + 中5格主栏 + 右背包（独立） */
     #hotbar-wrap {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 16px; z-index: 20;
-      pointer-events: auto;
+      display: flex; align-items: center; gap: 18px; z-index: 20; pointer-events: auto;
     }
     .slot-ornate {
       position: relative; width: 46px; height: 46px;
-      background: rgba(20, 18, 16, 0.86);
-      border: 1.5px solid #c9a45c;
-      border-radius: 5px;
+      background: rgba(20, 18, 16, 0.86); border: 1.5px solid #c9a45c; border-radius: 5px;
       box-shadow: inset 0 0 0 2px rgba(201, 164, 92, 0.22), 0 4px 12px rgba(0, 0, 0, 0.65);
-      display: flex; align-items: center; justify-content: center;
-      color: #f4e2b8; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; color: #f4e2b8; cursor: pointer;
     }
-    .slot-ornate::before, .slot-ornate::after,
-    .slot-ornate .c-bl, .slot-ornate .c-br {
-      content: ""; position: absolute; width: 7px; height: 7px;
-      border-color: #f0cf86; border-style: solid; pointer-events: none;
+    .slot-ornate::before, .slot-ornate::after, .slot-ornate .c-bl, .slot-ornate .c-br {
+      content: ""; position: absolute; width: 7px; height: 7px; border-color: #f0cf86; border-style: solid; pointer-events: none;
     }
     .slot-ornate::before { top: 2px; left: 2px; border-width: 1.5px 0 0 1.5px; }
     .slot-ornate::after  { top: 2px; right: 2px; border-width: 1.5px 1.5px 0 0; }
@@ -131,30 +124,17 @@
     .slot-ornate .c-br   { bottom: 2px; right: 2px; border-width: 0 1.5px 1.5px 0; }
 
     #main-hotbar {
-      display: flex; gap: 2px;
-      border: 1.5px solid #c9a45c; border-radius: 5px;
+      display: flex; gap: 2px; border: 1.5px solid #c9a45c; border-radius: 5px;
       background: rgba(20, 18, 16, 0.86);
       box-shadow: inset 0 0 0 2px rgba(201, 164, 92, 0.2), 0 4px 12px rgba(0, 0, 0, 0.65);
-      padding: 0; position: relative;
+      position: relative;
     }
-    #main-hotbar .slot-ornate {
-      border: none; border-right: 1px solid rgba(201, 164, 92, 0.45);
-      border-radius: 0; box-shadow: none; background: transparent;
-    }
+    #main-hotbar .slot-ornate { border: none; border-right: 1px solid rgba(201, 164, 92, 0.45); border-radius: 0; box-shadow: none; background: transparent; }
     #main-hotbar .slot-ornate:last-child { border-right: none; }
-    .slot-ornate.active {
-      background: rgba(201, 164, 92, 0.24) !important;
-      box-shadow: inset 0 0 10px rgba(255, 214, 130, 0.45);
-    }
-    .slot-tag {
-      position: absolute; bottom: 1px; right: 3px;
-      font-size: 9px; color: #e6c680; opacity: 0.9;
-    }
+    .slot-ornate.active { background: rgba(201, 164, 92, 0.24) !important; box-shadow: inset 0 0 10px rgba(255, 214, 130, 0.45); }
+    .slot-tag { position: absolute; bottom: 1px; right: 3px; font-size: 9px; color: #e6c680; opacity: 0.9; }
 
-    #bag-modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-      display: none; align-items: center; justify-content: center; z-index: 40;
-    }
+    #bag-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; z-index: 40; }
     #bag-panel {
       width: 304px; max-width: 90vw; background: rgba(28, 24, 20, 0.97);
       border: 2px solid #c9a45c; border-radius: 10px; padding: 16px;
@@ -164,10 +144,7 @@
     #bag-panel h3 { font-size: 15px; letter-spacing: 3px; color: #f0cf86; margin-bottom: 6px; }
     #bag-tip { font-size: 11px; color: #c7b48a; margin-bottom: 12px; }
     #bag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    #bag-close-btn {
-      background: #423322; color: #f7e9c6; border: 1px solid #c9a45c;
-      padding: 6px 22px; border-radius: 16px; font-size: 13px; cursor: pointer;
-    }
+    #bag-close-btn { background: #423322; color: #f7e9c6; border: 1px solid #c9a45c; padding: 6px 22px; border-radius: 16px; font-size: 13px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -179,7 +156,7 @@
     <div class="title">梦页 · 第一关</div>
     <div id="hud-items">物品：无</div>
     <div id="hud-goal">目标：寻找森林里亮着微光的异常房屋</div>
-    <div id="hud-meta" class="meta">建模档位：全境雾气 + 手绘图标</div>
+    <div id="hud-meta" class="meta">建模档位：三档针叶林 + 大灌木 + 密草路</div>
   </div>
 
   <button id="exit-room-btn">离开房间</button>
@@ -196,10 +173,8 @@
 
   <div id="hotbar-wrap">
     <div id="offhand-slot" class="slot-ornate" title="副手：油灯">
-      <span class="c-bl"></span><span class="c-br"></span>
-      <span id="offhand-icon"></span>
+      <span class="c-bl"></span><span class="c-br"></span><span id="offhand-icon"></span>
     </div>
-
     <div id="main-hotbar">
       <div class="slot-ornate active" data-slot="0"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
       <div class="slot-ornate" data-slot="1"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
@@ -207,10 +182,8 @@
       <div class="slot-ornate" data-slot="3"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
       <div class="slot-ornate" data-slot="4"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
     </div>
-
     <div id="bag-btn" class="slot-ornate" title="打开背包">
-      <span class="c-bl"></span><span class="c-br"></span>
-      <span id="bag-icon"></span>
+      <span class="c-bl"></span><span class="c-br"></span><span id="bag-icon"></span>
     </div>
   </div>
 
@@ -230,12 +203,10 @@
     <h1>第二关</h1>
     <p>迷雾散去，梦境仍在继续……</p>
   </div>
+
   <script>
     const errorBox = document.getElementById('error-box');
-    function showError(msg) {
-      errorBox.style.display = 'block';
-      errorBox.textContent = '渲染提示：' + msg;
-    }
+    function showError(msg) { errorBox.style.display = 'block'; errorBox.textContent = '渲染提示：' + msg; }
     window.addEventListener('error', e => showError(e.message || '脚本错误'));
     window.addEventListener('unhandledrejection', e => showError((e.reason && e.reason.message) || '异步加载失败'));
 
@@ -251,126 +222,98 @@
     document.getElementById('bag-icon').innerHTML = ICONS.bag;
 
     function loadThreeWithFallback(cb) {
-      const urls = [
-        'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
-        'https://unpkg.com/three@0.160.0/build/three.min.js'
-      ];
+      const urls = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js'];
       let idx = 0;
       const next = () => {
         if (window.THREE) return cb();
         if (idx >= urls.length) return showError('Three.js 库加载失败');
-        const s = document.createElement('script');
-        s.src = urls[idx++];
-        s.onload = () => window.THREE ? cb() : next();
-        s.onerror = next;
-        document.head.appendChild(s);
+        const s = document.createElement('script'); s.src = urls[idx++];
+        s.onload = () => window.THREE ? cb() : next(); s.onerror = next; document.head.appendChild(s);
       };
       next();
     }
-
-    loadThreeWithFallback(() => {
-      try { startGame(); } catch (err) { showError(err.message || String(err)); }
-    });
-
+    loadThreeWithFallback(() => { try { startGame(); } catch (err) { showError(err.message || String(err)); } });
     function startGame() {
       const canvas = document.getElementById('game-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       const isLowMem = (navigator.deviceMemory && navigator.deviceMemory <= 4);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isLowMem ? 1.25 : 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isLowMem ? 1.25 : 1.65));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       const scene = new THREE.Scene();
       const FOG_COLOR = 0x566168;
       scene.background = new THREE.Color(FOG_COLOR);
-      scene.fog = new THREE.FogExp2(FOG_COLOR, 0.036);
+      scene.fog = new THREE.FogExp2(FOG_COLOR, 0.035);
 
-      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 130);
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 145);
       scene.add(camera);
-
       scene.add(new THREE.HemisphereLight(0x9aa8b2, 0x2c362c, 1.15));
-      const moonLight = new THREE.DirectionalLight(0xd2dde6, 0.78);
-      moonLight.position.set(16, 32, 10);
-      scene.add(moonLight);
+      const moonLight = new THREE.DirectionalLight(0xd2dde6, 0.8);
+      moonLight.position.set(16, 32, 10); scene.add(moonLight);
 
       function makeWallTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
         ctx.fillStyle = '#736556'; ctx.fillRect(0, 0, 256, 256);
         for (let y = 0; y < 256; y += 24) {
-          ctx.fillStyle = y % 48 === 0 ? 'rgba(0,0,0,0.14)' : 'rgba(255,245,225,0.06)';
-          ctx.fillRect(0, y, 256, 22);
+          ctx.fillStyle = y % 48 === 0 ? 'rgba(0,0,0,0.14)' : 'rgba(255,245,225,0.06)'; ctx.fillRect(0, y, 256, 22);
           ctx.fillStyle = 'rgba(25,20,16,0.42)'; ctx.fillRect(0, y + 22, 256, 2);
         }
         const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
       }
-
       function makeRoofTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
         ctx.fillStyle = '#413631'; ctx.fillRect(0, 0, 256, 256);
         const rows = 10, cols = 10, rh = 256 / rows, cw = 256 / cols;
-        for (let r = 0; r < rows; r++) {
-          const off = (r % 2) * (cw / 2);
-          for (let col = -1; col <= cols; col++) {
-            const x = col * cw + off, y = r * rh;
-            ctx.fillStyle = (r + col) % 2 === 0 ? '#57463e' : '#473a34';
-            ctx.beginPath(); ctx.arc(x + cw / 2, y + rh - 4, cw / 2 - 1.5, 0, Math.PI, false);
-            ctx.lineTo(x + 1.5, y); ctx.lineTo(x + cw - 1.5, y); ctx.closePath(); ctx.fill();
-          }
+        for (let r = 0; r < rows; r++) for (let col = -1; col <= cols; col++) {
+          const x = col * cw + (r % 2) * (cw / 2), y = r * rh;
+          ctx.fillStyle = (r + col) % 2 === 0 ? '#57463e' : '#473a34';
+          ctx.beginPath(); ctx.arc(x + cw / 2, y + rh - 4, cw / 2 - 1.5, 0, Math.PI, false);
+          ctx.lineTo(x + 1.5, y); ctx.lineTo(x + cw - 1.5, y); ctx.closePath(); ctx.fill();
         }
         const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3); return tex;
       }
-
       function makeDirtTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#5c4d3e'; ctx.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 1600; i++) {
-          ctx.fillStyle = i % 3 === 0 ? '#6f5e4d' : (i % 3 === 1 ? '#483b2f' : '#806e5c');
-          ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
+        const c = document.createElement('canvas'); c.width = 256; c.height = 512; const ctx = c.getContext('2d');
+        ctx.fillStyle = '#58493a'; ctx.fillRect(0, 0, 256, 512);
+        // 两条轻微车辙带 + 边缘磨损
+        ctx.fillStyle = 'rgba(34,26,19,0.28)'; ctx.fillRect(58, 0, 30, 512); ctx.fillRect(168, 0, 30, 512);
+        for (let i = 0; i < 3200; i++) {
+          ctx.fillStyle = i % 4 === 0 ? '#776450' : (i % 4 === 1 ? '#423529' : (i % 4 === 2 ? '#8a7864' : '#3a4633'));
+          ctx.fillRect(Math.random() * 256, Math.random() * 512, 2 + Math.random() * 3, 2 + Math.random() * 4);
         }
-        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 16); return tex;
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 22); return tex;
       }
-
       function makeGrassTex() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#2d3b2f'; ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 4200; i++) {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512; const ctx = c.getContext('2d');
+        ctx.fillStyle = '#29372b'; ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 4600; i++) {
           const x = Math.random() * 512, y = Math.random() * 512, h = 4 + Math.random() * 10;
-          ctx.strokeStyle = Math.random() > 0.4 ? 'rgba(96,122,90,0.45)' : 'rgba(42,56,43,0.55)';
+          ctx.strokeStyle = Math.random() > 0.4 ? 'rgba(96,122,90,0.45)' : 'rgba(40,54,41,0.58)';
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 4, y - h); ctx.stroke();
         }
-        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(36, 36); return tex;
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(42, 42); return tex;
       }
-
       function makePlainGrassTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, 256, 256);
-        for (let i = 0; i < 14; i++) {
-          const t = i / 13, baseX = 98 + t * 60 + (Math.random() - 0.5) * 10;
-          const spread = (t - 0.5) * 185 + (Math.random() - 0.5) * 28, tipX = baseX + spread, tipY = 24 + Math.random() * 78, w = 6 + Math.random() * 5;
-          const grad = ctx.createLinearGradient(baseX, 250, tipX, tipY);
-          grad.addColorStop(0, '#223324'); grad.addColorStop(0.55, i % 2 === 0 ? '#496b45' : '#3d5c3a'); grad.addColorStop(1, '#79996d');
-          ctx.fillStyle = grad; ctx.beginPath();
-          ctx.moveTo(baseX - w, 250); ctx.quadraticCurveTo(baseX + spread * 0.35 - w * 0.5, (250 + tipY) * 0.52, tipX, tipY);
-          ctx.quadraticCurveTo(baseX + spread * 0.35 + w * 0.5, (250 + tipY) * 0.52 + 6, baseX + w, 250); ctx.closePath(); ctx.fill();
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
+        for (let i = 0; i < 16; i++) {
+          const t = i / 15, bx = 96 + t * 64 + (Math.random() - 0.5) * 10, sp = (t - 0.5) * 192 + (Math.random() - 0.5) * 28, tx = bx + sp, ty = 20 + Math.random() * 82, w = 6 + Math.random() * 5;
+          const g = ctx.createLinearGradient(bx, 250, tx, ty);
+          g.addColorStop(0, '#1f2f21'); g.addColorStop(0.55, i % 2 === 0 ? '#496b45' : '#3d5c3a'); g.addColorStop(1, '#7ea072');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx - w, 250); ctx.quadraticCurveTo(bx + sp * 0.35 - w * 0.5, (250 + ty) * 0.52, tx, ty);
+          ctx.quadraticCurveTo(bx + sp * 0.35 + w * 0.5, (250 + ty) * 0.52 + 6, bx + w, 250); ctx.closePath(); ctx.fill();
         }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
       }
-
       function makeFoxtailTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 256);
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
         for (const l of [{ x: 122, cx: 88, cy: 190, tx: 46, ty: 158, w: 6 }, { x: 134, cx: 168, cy: 186, tx: 212, ty: 162, w: 6 }, { x: 128, cx: 108, cy: 205, tx: 76, ty: 222, w: 5 }]) {
           ctx.fillStyle = '#486944'; ctx.beginPath(); ctx.moveTo(l.x - l.w, 250); ctx.quadraticCurveTo(l.cx, l.cy, l.tx, l.ty); ctx.quadraticCurveTo(l.cx + 6, l.cy + 10, l.x + l.w, 250); ctx.closePath(); ctx.fill();
         }
         for (const s of [{ x0: 126, cx: 120, cy: 140, x1: 146, y1: 66, angle: 0.48, len: 52, r: 16 }, { x0: 130, cx: 138, cy: 160, x1: 102, y1: 98, angle: -0.42, len: 42, r: 13 }]) {
           ctx.strokeStyle = '#5e7a4f'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(s.x0, 250); ctx.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1); ctx.stroke();
           ctx.save(); ctx.translate(s.x1, s.y1); ctx.rotate(s.angle);
-          const coreGrad = ctx.createLinearGradient(0, 10, 0, -s.len); coreGrad.addColorStop(0, '#8f8458'); coreGrad.addColorStop(0.6, '#c8b98a'); coreGrad.addColorStop(1, '#dfd2ab');
-          ctx.fillStyle = coreGrad; ctx.beginPath(); ctx.ellipse(0, -s.len * 0.45, s.r * 0.55, s.len * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+          const cg = ctx.createLinearGradient(0, 10, 0, -s.len); cg.addColorStop(0, '#8f8458'); cg.addColorStop(0.6, '#c8b98a'); cg.addColorStop(1, '#dfd2ab');
+          ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(0, -s.len * 0.45, s.r * 0.55, s.len * 0.55, 0, 0, Math.PI * 2); ctx.fill();
           for (let i = 0; i < 140; i++) {
             const py = 4 - Math.random() * (s.len + 4), t = Math.max(0, Math.min(1, -py / s.len)), wf = Math.sin(t * Math.PI);
             const px = (Math.random() - 0.5) * s.r * 0.9 * (0.4 + wf * 0.6), side = px >= 0 ? 1 : -1, hl = (6 + Math.random() * 8) * (0.5 + wf * 0.5);
@@ -380,29 +323,26 @@
         }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
       }
-
       function makeShrubLeafTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 256);
-        const palette = ['#1d3020', '#2b452d', '#3e613b', '#567c4e', '#769c66'];
-        for (let i = 0; i < 190; i++) {
-          const ang = Math.random() * Math.PI * 2, dist = Math.pow(Math.random(), 0.72) * 96, x = 128 + Math.cos(ang) * dist, y = 132 + Math.sin(ang) * dist * 0.86;
-          const idx = Math.min(palette.length - 1, Math.max(0, Math.floor(((1 - y / 256) * 0.7 + (dist / 100) * 0.3) * palette.length + (Math.random() - 0.5) * 1.4)));
-          ctx.fillStyle = palette[idx]; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.random() * Math.PI); ctx.beginPath(); ctx.ellipse(0, 0, 10 + Math.random() * 8, 5 + Math.random() * 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
+        const pal = ['#1a2c1d', '#28422a', '#3b5d39', '#53784b', '#749964'];
+        for (let i = 0; i < 230; i++) {
+          const ang = Math.random() * Math.PI * 2, dist = Math.pow(Math.random(), 0.72) * 102, x = 128 + Math.cos(ang) * dist, y = 132 + Math.sin(ang) * dist * 0.86;
+          const idx = Math.min(pal.length - 1, Math.max(0, Math.floor(((1 - y / 256) * 0.7 + (dist / 105) * 0.3) * pal.length + (Math.random() - 0.5) * 1.4)));
+          ctx.fillStyle = pal[idx]; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.random() * Math.PI);
+          ctx.beginPath(); ctx.ellipse(0, 0, 12 + Math.random() * 9, 5.5 + Math.random() * 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
         const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
       }
-
-      function makePineNeedleTex() {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 256);
+      function makePineNeedleTex(tintDry = false) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
         ctx.strokeStyle = '#3b2d22'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(128, 246); ctx.lineTo(128, 22); ctx.stroke();
-        const cols = ['#1e3328', '#2a4536', '#385945', '#4c7056'];
+        const cols = tintDry ? ['#5b4932', '#735c3d', '#8a6f49', '#4a5438'] : ['#1b3025', '#274233', '#365743', '#4b7056'];
         for (let y = 236; y > 20; y -= 5) {
-          const span = (1 - ((236 - y) / 216) * 0.78) * 108;
-          for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 4; k++) {
-            const len = span * (0.45 + Math.random() * 0.55);
-            ctx.strokeStyle = cols[Math.floor(Math.random() * cols.length)]; ctx.lineWidth = 1.8 + Math.random() * 1.1;
+          const span = (1 - ((236 - y) / 216) * 0.78) * 112;
+          for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 5; k++) {
+            const len = span * (0.45 + Math.random() * 0.58);
+            ctx.strokeStyle = cols[Math.floor(Math.random() * cols.length)]; ctx.lineWidth = 1.9 + Math.random() * 1.1;
             ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(128 + side * len, y - len * (0.35 + Math.random() * 0.35)); ctx.stroke();
           }
         }
@@ -412,7 +352,8 @@
       const wallTex = makeWallTex(), roofTex = makeRoofTex(), dirtTex = makeDirtTex(), grassTex = makeGrassTex();
       const plainGrassTex = makePlainGrassTex(), foxtailTex = makeFoxtailTex();
       const shrubLeafMat = new THREE.MeshStandardMaterial({ map: makeShrubLeafTex(), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.9 });
-      const pineNeedleMat = new THREE.MeshStandardMaterial({ map: makePineNeedleTex(), alphaTest: 0.28, side: THREE.DoubleSide, roughness: 0.92 });
+      const pineNeedleMat = new THREE.MeshStandardMaterial({ map: makePineNeedleTex(false), alphaTest: 0.28, side: THREE.DoubleSide, roughness: 0.92 });
+      const dryNeedleMat = new THREE.MeshStandardMaterial({ map: makePineNeedleTex(true), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.95 });
 
       const state = {
         location: 'outside', savedOutsidePos: new THREE.Vector3(0, 1.65, 14), savedOutsideYaw: 0,
@@ -420,61 +361,129 @@
         dugBackyard: false, isDigging: false, digTimer: 0, hasKey: false,
         unlockedHouse2: false, unlockedHouse3: false,
         mapFragments: 0, hasFullMap: false, level2Triggered: false,
-        hotbarSlots: [null, null, null, null, null],
-        bagSlots: Array(8).fill(null)
+        hotbarSlots: [null, null, null, null, null], bagSlots: Array(8).fill(null)
       };
 
       const colliders = [];
       const addBoxCollider = (x, z, hw, hd) => colliders.push({ minX: x - hw, maxX: x + hw, minZ: z - hd, maxZ: z + hd });
       const outsideGroup = new THREE.Group(); scene.add(outsideGroup);
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 24, 24), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
+
+      // 微起伏地面
+      const groundGeo = new THREE.PlaneGeometry(180, 180, 48, 48);
+      const gPos = groundGeo.attributes.position;
+      for (let i = 0; i < gPos.count; i++) {
+        const x = gPos.getX(i), y = gPos.getY(i);
+        const roadMask = Math.max(0, Math.min(1, (Math.abs(x) - 2.6) / 4.5));
+        const h = (Math.sin(x * 0.14) * Math.cos(y * 0.12) * 0.32 + Math.sin(x * 0.37 + y * 0.29) * 0.11) * roadMask;
+        gPos.setZ(i, h);
+      }
+      groundGeo.computeVertexNormals();
+      const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
       ground.rotation.x = -Math.PI / 2; outsideGroup.add(ground);
-      const dirtRoad = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 84), new THREE.MeshStandardMaterial({ map: dirtTex, roughness: 1 }));
-      dirtRoad.rotation.x = -Math.PI / 2; dirtRoad.position.set(0, 0.025, -16); outsideGroup.add(dirtRoad);
+
+      // 升级土路：带车辙凹陷与轻微路肩起伏
+      const roadGeo = new THREE.PlaneGeometry(5.2, 86, 12, 64);
+      const rPos = roadGeo.attributes.position;
+      for (let i = 0; i < rPos.count; i++) {
+        const x = rPos.getX(i), y = rPos.getY(i);
+        const rut = Math.exp(-Math.pow((Math.abs(x) - 1.05) / 0.42, 2)) * -0.045;
+        const shoulder = Math.pow(Math.max(0, (Math.abs(x) - 2.0) / 0.6), 1.6) * 0.06;
+        const wave = Math.sin(y * 0.22) * 0.025;
+        rPos.setZ(i, rut + shoulder + wave);
+      }
+      roadGeo.computeVertexNormals();
+      const dirtRoad = new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ map: dirtTex, roughness: 1 }));
+      dirtRoad.rotation.x = -Math.PI / 2; dirtRoad.position.set(0, 0.04, -16); outsideGroup.add(dirtRoad);
+
+      // 路缘碎石与落叶点缀（InstancedMesh）
+      const pebbleGeo = new THREE.DodecahedronGeometry(0.11, 0);
+      const pebbleMat = new THREE.MeshStandardMaterial({ color: 0x6f685e, roughness: 0.95 });
+      const pebbleInst = new THREE.InstancedMesh(pebbleGeo, pebbleMat, 140);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < 140; i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        dummy.position.set(side * (2.25 + Math.random() * 0.85), 0.04, 20 - Math.random() * 72);
+        dummy.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+        dummy.scale.set(0.7 + Math.random() * 1.4, 0.35 + Math.random() * 0.45, 0.7 + Math.random() * 1.3);
+        dummy.updateMatrix(); pebbleInst.setMatrixAt(i, dummy.matrix);
+      }
+      outsideGroup.add(pebbleInst);
 
       const WIND_DIR = new THREE.Vector2(0.86, 0.5).normalize();
+      const isNearInteract = (x, z) => {
+        if (Math.hypot(x + 8.3, z + 2) < 3.6) return true;
+        if (Math.hypot(x - 8.3, z + 14) < 3.6) return true;
+        if (Math.hypot(x + 8.3, z + 26) < 3.6) return true;
+        if (Math.hypot(x + 17.0, z + 2) < 2.8) return true;
+        return false;
+      };
       const isOnPathOrBuilding = (x, z, m = 0) => {
-        if (Math.abs(x) < 2.95 + m && z > -50 && z < 24) return true;
-        for (const [bx, bz] of [[-11.5, -2], [11.5, -14], [-11.5, -26]]) if (Math.abs(x - bx) < 4.2 + m && Math.abs(z - bz) < 4.5 + m) return true;
-        return Math.hypot(x + 17.0, z + 2) < 2.1 + m;
+        if (Math.abs(x) < 2.85 + m && z > -50 && z < 24) return true;
+        for (const [bx, bz] of [[-11.5, -2], [11.5, -14], [-11.5, -26]]) if (Math.abs(x - bx) < 4.3 + m && Math.abs(z - bz) < 4.6 + m) return true;
+        return Math.hypot(x + 17.0, z + 2) < 2.2 + m;
       };
 
+      // 草密度 +90%（InstancedMesh 保证手机帧率）
       const plainGrassMat = new THREE.MeshStandardMaterial({ map: plainGrassTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.88 });
-      const grassClusters = [];
-      for (let i = 0, n = 0; i < 900 && n < 260; i++) {
-        const x = (Math.random() - 0.5) * 70, z = (Math.random() - 0.5) * 70 - 12;
-        if (isOnPathOrBuilding(x, z, 0.1)) continue;
-        const g = new THREE.Group(); g.position.set(x, 0, z);
-        const sc = (Math.abs(x) < 3.8 ? 0.55 : 0.78) + Math.random() * 0.45;
-        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 0.88 * sc, 2, 2), plainGrassMat); p1.position.y = 0.42 * sc; p1.rotation.y = Math.random() * Math.PI;
-        const p2 = p1.clone(); p2.rotation.y = p1.rotation.y + Math.PI / 2.1;
-        g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 }; outsideGroup.add(g); grassClusters.push(g); n++;
+      const grassBladeGeo = new THREE.PlaneGeometry(1.05, 0.96, 1, 2);
+      grassBladeGeo.translate(0, 0.48, 0);
+      const grassTransforms = [];
+      for (let i = 0; i < 2400 && grassTransforms.length < 980; i++) {
+        const x = (Math.random() - 0.5) * 84, z = (Math.random() - 0.5) * 84 - 14;
+        if (isOnPathOrBuilding(x, z, 0.08) || isNearInteract(x, z)) continue;
+        const sc = (Math.abs(x) < 4.2 ? 0.62 : 0.92) + Math.random() * 0.62;
+        grassTransforms.push({ x, z, sc, ry: Math.random() * Math.PI * 2, phase: Math.random() * 6.28 });
       }
+      const grassInst = new THREE.InstancedMesh(grassBladeGeo, plainGrassMat, grassTransforms.length);
+      grassTransforms.forEach((g, idx) => {
+        dummy.position.set(g.x, 0, g.z); dummy.rotation.set(0, g.ry, 0); dummy.scale.setScalar(g.sc);
+        dummy.updateMatrix(); grassInst.setMatrixAt(idx, dummy.matrix);
+      });
+      outsideGroup.add(grassInst);
 
       const foxtailMat = new THREE.MeshStandardMaterial({ map: foxtailTex, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.85 });
-      for (let i = 0, n = 0; i < 400 && n < 80; i++) {
-        const x = (Math.random() - 0.5) * 66, z = (Math.random() - 0.5) * 66 - 12;
-        if (isOnPathOrBuilding(x, z, 0.25)) continue;
-        const g = new THREE.Group(); g.position.set(x, 0, z);
-        const sc = (Math.abs(x) < 4.0 ? 0.72 : 0.92) + Math.random() * 0.42;
-        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * sc, 1.05 * sc, 2, 2), foxtailMat); p1.position.y = 0.5 * sc; p1.rotation.y = Math.random() * Math.PI;
-        const p2 = p1.clone(); p2.rotation.y = p1.rotation.y + Math.PI / 2.3;
-        g.add(p1, p2); g.userData = { phase: Math.random() * 6.28 }; outsideGroup.add(g); grassClusters.push(g); n++;
+      const foxTransforms = [];
+      for (let i = 0; i < 1200 && foxTransforms.length < 310; i++) {
+        const x = (Math.random() - 0.5) * 78, z = (Math.random() - 0.5) * 78 - 14;
+        if (isOnPathOrBuilding(x, z, 0.25) || isNearInteract(x, z)) continue;
+        foxTransforms.push({ x, z, sc: 0.82 + Math.random() * 0.62, ry: Math.random() * Math.PI * 2 });
       }
+      const foxInst = new THREE.InstancedMesh(grassBladeGeo, foxtailMat, foxTransforms.length);
+      foxTransforms.forEach((g, idx) => {
+        dummy.position.set(g.x, 0, g.z); dummy.rotation.set(0, g.ry, 0); dummy.scale.setScalar(g.sc);
+        dummy.updateMatrix(); foxInst.setMatrixAt(idx, dummy.matrix);
+      });
+      outsideGroup.add(foxInst);
 
-      const windPlants = [], flowerMat = new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xd9a84e, emissiveIntensity: 0.55 });
-      for (let i = 0, n = 0; i < 240 && n < 72; i++) {
-        const x = (Math.random() - 0.5) * 70, z = (Math.random() - 0.5) * 70 - 12;
-        if (isOnPathOrBuilding(x, z, 0.5)) continue;
-        const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(0.72 + Math.random() * 0.55);
-        for (let j = 0; j < 9; j++) {
-          const card = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.85), shrubLeafMat), a = (j / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.4, r = j < 3 ? 0.08 : 0.22;
-          card.position.set(Math.cos(a) * r, 0.36 + (j < 3 ? 0.14 : (Math.random() - 0.5) * 0.12), Math.sin(a) * r);
-          card.rotation.set((Math.random() - 0.5) * 0.65, a, (Math.random() - 0.5) * 0.45); g.add(card);
-        }
-        for (let b = 0; b < 3; b++) { const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.042, 6, 6), flowerMat); bloom.position.set((Math.random() - 0.5) * 0.6, 0.45 + Math.random() * 0.22, (Math.random() - 0.5) * 0.6); g.add(bloom); }
-        g.userData = { phase: Math.random() * 6.28, amp: 0.055 }; outsideGroup.add(g); windPlants.push(g); n++;
+      // 大型灌木（腰～胸口高 + 林缘巨丛）
+      const windPlants = [], flowerMat = new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xd9a84e, emissiveIntensity: 0.5 });
+      const shrubSpots = [];
+      for (let i = 0; i < 150; i++) {
+        const angle = (i / 150) * Math.PI * 2 + Math.random() * 0.4;
+        const r = 4.6 + Math.random() * 34;
+        const x = Math.cos(angle) * r, z = Math.sin(angle) * r - 14;
+        if (isOnPathOrBuilding(x, z, 0.6) || isNearInteract(x, z)) continue;
+        shrubSpots.push([x, z, 1.35 + Math.random() * 1.45]);
       }
+      // 屋侧与后院外围大灌木
+      [[-15.2, 2.5, 2.4], [-14.8, -6.5, 2.3], [15.4, -10.5, 2.2], [15.2, -18.0, 2.3], [-15.2, -22.5, 2.2], [-15.0, -30.2, 2.4]].forEach(s => shrubSpots.push(s));
+
+      shrubSpots.forEach(([x, z, sc]) => {
+        const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(sc);
+        const core = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 1), new THREE.MeshStandardMaterial({ color: 0x223624, roughness: 0.96 }));
+        core.position.y = 0.42; core.scale.set(1.25, 0.82, 1.2); g.add(core);
+        for (let j = 0; j < 11; j++) {
+          const card = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.15), shrubLeafMat);
+          const a = (j / 11) * Math.PI * 2 + (Math.random() - 0.5) * 0.35, rad = j < 3 ? 0.12 : 0.38;
+          card.position.set(Math.cos(a) * rad, 0.48 + (j < 3 ? 0.25 : (Math.random() - 0.5) * 0.18), Math.sin(a) * rad);
+          card.rotation.set((Math.random() - 0.5) * 0.72, a, (Math.random() - 0.5) * 0.5); g.add(card);
+        }
+        for (let b = 0; b < 3; b++) {
+          const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), flowerMat);
+          bloom.position.set((Math.random() - 0.5) * 0.9, 0.65 + Math.random() * 0.35, (Math.random() - 0.5) * 0.9); g.add(bloom);
+        }
+        g.userData = { phase: Math.random() * 6.28, amp: 0.045 }; outsideGroup.add(g); windPlants.push(g);
+      });
 
       const floatingLamps = [];
       function createStreetLamp(x, z, faceSign) {
@@ -491,36 +500,73 @@
       }
       [[-3.2, 10, 1], [3.2, 2, -1], [-3.2, -8, 1], [3.2, -18, -1], [-3.2, -28, 1], [3.2, -35, -1]].forEach(([x, z, s]) => createStreetLamp(x, z, s));
 
-      const pineScaleGeo = new THREE.BoxGeometry(0.055, 0.018, 0.068), pineScaleMatDark = new THREE.MeshStandardMaterial({ color: 0x4d3626, roughness: 0.92 }), pineScaleMatLight = new THREE.MeshStandardMaterial({ color: 0x6b4d35, roughness: 0.88 }), pineCoreMat = new THREE.MeshStandardMaterial({ color: 0x362418, roughness: 1 });
-      function createPineCone() {
-        const cone = new THREE.Group(); cone.add(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.22, 6), pineCoreMat));
-        for (let i = 0; i < 34; i++) {
-          const t = i / 33, y = -0.1 + t * 0.2, radius = Math.sin(t * Math.PI) * 0.062 + 0.018, ang = i * 2.39996;
-          const sc = new THREE.Mesh(pineScaleGeo, i % 2 === 0 ? pineScaleMatDark : pineScaleMatLight);
-          sc.position.set(Math.cos(ang) * radius, y, Math.sin(ang) * radius); sc.rotation.order = 'YXZ'; sc.rotation.y = -ang + Math.PI / 2; sc.rotation.x = 0.55 - t * 0.25; sc.scale.setScalar(0.65 + Math.sin(t * Math.PI) * 0.55); cone.add(sc);
+      // 三款针叶树模板（0: 紧凑冷杉+根爪, 1: 高干红杉+枯枝过渡, 2: 疏密花旗松）+ 分圈层增密
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 });
+      const redwoodMat = new THREE.MeshStandardMaterial({ color: 0x5c3e2c, roughness: 0.94 });
+      const windPines = [], treeSpecs = [];
+
+      // 路侧护林带 + 深林群落（共 ~240 棵）
+      for (let i = 0; i < 240; i++) {
+        let x, z;
+        if (i < 64) {
+          const side = i % 2 === 0 ? -1 : 1;
+          x = side * (5.2 + Math.random() * 14); z = 22 - Math.random() * 72;
+        } else {
+          const ang = Math.random() * Math.PI * 2, rad = 14 + Math.random() * 48;
+          x = Math.cos(ang) * rad; z = Math.sin(ang) * rad - 16;
         }
-        return cone;
+        if (Math.abs(x) < 4.6 && z > -50 && z < 24) continue;
+        if ([[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 6.5)) continue;
+        const kind = i % 5 === 0 ? 1 : (i % 2 === 0 ? 0 : 2);
+        const sc = kind === 1 ? (1.35 + Math.random() * 0.75) : (0.85 + Math.random() * 0.72);
+        treeSpecs.push({ x, z, sc, kind, dist: Math.hypot(x, z - 8) });
       }
 
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 }), windPines = [];
-      for (let i = 0; i < 110; i++) {
-        const x = (Math.random() - 0.5) * 92, z = (Math.random() - 0.5) * 92 - 12;
-        if (Math.abs(x) < 4.9 && z > -50 && z < 24) continue;
-        if ([[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 7.2)) continue;
-        const sc = 0.85 + Math.random() * 0.65, tree = new THREE.Group(); tree.position.set(x, 0, z); tree.scale.setScalar(sc);
-        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 4.4, 8), trunkMat); tr.position.y = 2.2; tree.add(tr);
-        const foliage = new THREE.Group(); foliage.position.y = 2.0;
-        for (let tier = 0; tier < 5; tier++) {
-          const bLen = 2.15 - tier * 0.33, bCount = tier === 4 ? 4 : 6, tierGroup = new THREE.Group(); tierGroup.position.y = tier * 0.92;
-          for (let k = 0; k < bCount; k++) {
-            const ang = (k / bCount) * Math.PI * 2 + tier * 0.55, branch = new THREE.Mesh(new THREE.PlaneGeometry(bLen, 1.05), pineNeedleMat);
-            branch.position.set(Math.cos(ang) * (bLen * 0.38), 0, Math.sin(ang) * (bLen * 0.38)); branch.rotation.order = 'YXZ'; branch.rotation.y = -ang + Math.PI / 2; branch.rotation.x = 1.05 + tier * 0.04; tierGroup.add(branch);
-          }
-          tierGroup.userData = { phase: Math.random() * 6.28, amp: 0.02 + tier * 0.008 }; foliage.add(tierGroup); windPines.push(tierGroup);
+      // 树干与根爪 InstancedMesh 合批
+      const trunkGeo = new THREE.CylinderGeometry(0.14, 0.36, 1, 7);
+      trunkGeo.translate(0, 0.5, 0);
+      const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeSpecs.length);
+      const rootGeo = new THREE.ConeGeometry(0.16, 0.85, 5);
+      rootGeo.translate(0, 0.2, 0);
+      const rootInst = new THREE.InstancedMesh(rootGeo, redwoodMat, treeSpecs.length * 4);
+
+      treeSpecs.forEach((t, idx) => {
+        const h = t.kind === 1 ? 11.5 * t.sc : 6.6 * t.sc;
+        dummy.position.set(t.x, 0, t.z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.set(t.sc, h, t.sc);
+        dummy.updateMatrix(); trunkInst.setMatrixAt(idx, dummy.matrix);
+
+        for (let r = 0; r < 4; r++) {
+          const ra = (r / 4) * Math.PI * 2 + idx;
+          dummy.position.set(t.x + Math.cos(ra) * 0.25 * t.sc, 0.05, t.z + Math.sin(ra) * 0.25 * t.sc);
+          dummy.rotation.set(0, -ra, 0.55); dummy.scale.setScalar(t.sc * 0.85);
+          dummy.updateMatrix(); rootInst.setMatrixAt(idx * 4 + r, dummy.matrix);
         }
-        for (let c = 0; c < 2; c++) { const cone = createPineCone(), ca = c * Math.PI + Math.random() * 1.2; cone.position.set(Math.cos(ca) * 0.58, 2.35 + c * 0.55, Math.sin(ca) * 0.58); cone.rotation.z = 0.2; tree.add(cone); }
-        tree.add(foliage); outsideGroup.add(tree); addBoxCollider(x, z, 0.45 * sc, 0.45 * sc);
-      }
+
+        const tree = new THREE.Group(); tree.position.set(t.x, 0, t.z); tree.scale.setScalar(t.sc);
+        const foliage = new THREE.Group();
+        const tiers = t.kind === 1 ? 7 : 6;
+        const startY = t.kind === 1 ? 4.4 : 1.7;
+        const stepY = t.kind === 1 ? 0.95 : 0.82;
+        for (let tier = 0; tier < tiers; tier++) {
+          const bLen = (t.kind === 0 ? 2.45 : 2.1) - tier * 0.27;
+          const bCount = tier === tiers - 1 ? 4 : (t.kind === 0 ? 7 : 5);
+          const tierGroup = new THREE.Group(); tierGroup.position.y = startY + tier * stepY;
+          const mat = (t.kind === 1 && tier < 2) ? dryNeedleMat : pineNeedleMat;
+          for (let k = 0; k < bCount; k++) {
+            const ang = (k / bCount) * Math.PI * 2 + tier * 0.52;
+            const branch = new THREE.Mesh(new THREE.PlaneGeometry(bLen, 1.15), mat);
+            branch.position.set(Math.cos(ang) * (bLen * 0.36), 0, Math.sin(ang) * (bLen * 0.36));
+            branch.rotation.order = 'YXZ'; branch.rotation.y = -ang + Math.PI / 2;
+            branch.rotation.x = (t.kind === 2 ? 1.18 : 1.02) + tier * 0.03;
+            tierGroup.add(branch);
+          }
+          if (t.dist < 42) { tierGroup.userData = { phase: Math.random() * 6.28, amp: 0.018 + tier * 0.006 }; windPines.push(tierGroup); }
+          foliage.add(tierGroup);
+        }
+        tree.add(foliage); outsideGroup.add(tree);
+        addBoxCollider(t.x, t.z, 0.42 * t.sc, 0.42 * t.sc);
+      });
+      outsideGroup.add(trunkInst, rootInst);
 
       const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 }), roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 }), trimMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.85 }), doorMat = new THREE.MeshStandardMaterial({ color: 0x573e2b, roughness: 0.8 });
       function buildHouse(x, z, rotY, isGlow) {
@@ -655,8 +701,7 @@
         else {
           const emptyBag = state.bagSlots.findIndex(x => x === null);
           if (emptyBag === -1) return showToast('物品栏和背包都满了！');
-          state.bagSlots[emptyBag] = id;
-          showToast('物品栏已满，已自动放入背包');
+          state.bagSlots[emptyBag] = id; showToast('物品栏已满，已自动放入背包');
         }
         if (id === 'shovel') state.hasShovel = true;
         if (id === 'key') state.hasKey = true;
@@ -673,8 +718,7 @@
             if (!id) return;
             const emptyHot = state.hotbarSlots.findIndex(x => x === null);
             if (emptyHot === -1) return showToast('主物品栏已满');
-            state.hotbarSlots[emptyHot] = id; state.bagSlots[i] = null;
-            renderHotbar(); openBag();
+            state.hotbarSlots[emptyHot] = id; state.bagSlots[i] = null; renderHotbar(); openBag();
           };
           bagGrid.appendChild(cell);
         });
@@ -687,11 +731,9 @@
             const id = state.hotbarSlots[idx], emptyBag = state.bagSlots.findIndex(x => x === null);
             if (!id) return;
             if (emptyBag === -1) return showToast('背包已满');
-            state.bagSlots[emptyBag] = id; state.hotbarSlots[idx] = null;
-            renderHotbar(); openBag(); return;
+            state.bagSlots[emptyBag] = id; state.hotbarSlots[idx] = null; renderHotbar(); openBag(); return;
           }
-          document.querySelectorAll('#main-hotbar .slot-ornate').forEach(s => s.classList.remove('active'));
-          slot.classList.add('active');
+          document.querySelectorAll('#main-hotbar .slot-ornate').forEach(s => s.classList.remove('active')); slot.classList.add('active');
         };
       });
       document.getElementById('bag-btn').onclick = openBag;
@@ -773,7 +815,6 @@
           isMoving = true; walkTime += dt * 7.5;
         } else isMoving = false;
         camera.position.set(player.x, player.y + (isMoving ? Math.sin(walkTime) * 0.045 : 0), player.z); camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
-        for (const g of grassClusters) g.rotation.z = Math.sin(t * 2.0 + g.userData.phase) * 0.07 * WIND_DIR.x;
         for (const p of windPlants) { const ph = p.userData.phase + t * 1.75; p.rotation.z = Math.sin(ph) * p.userData.amp * WIND_DIR.x; p.rotation.x = Math.cos(ph * 0.85) * p.userData.amp * WIND_DIR.y; }
         for (const bp of windPines) { const ph = bp.userData.phase + t * 1.45; bp.rotation.z = Math.sin(ph) * bp.userData.amp * WIND_DIR.x; bp.rotation.x = Math.cos(ph * 0.9) * bp.userData.amp * WIND_DIR.y; }
         if (state.isDigging) {
@@ -785,7 +826,7 @@
         if (heldShovel.visible) { const digPitch = state.isDigging ? Math.sin((1.25 - state.digTimer) * 20) * 0.65 : 0; heldShovel.position.set(0.44 + (isMoving ? Math.cos(walkTime) * 0.02 : 0), -0.44 - Math.abs(digPitch) * 0.18, -0.82); heldShovel.rotation.set(0.28 + digPitch, -0.22, -0.28); }
         if (tableLantern.visible) tableLantern.userData.flame.scale.y = 1 + Math.sin(t * 16) * 0.2;
         checkInteractions(); renderer.render(scene, camera);
-        if (!metaUpdated) { metaUpdated = true; hudMeta.textContent = `三角面：${renderer.info.render.triangles.toLocaleString()} | 手绘图标+独立背包`; }
+        if (!metaUpdated) { metaUpdated = true; hudMeta.textContent = `三角面：${renderer.info.render.triangles.toLocaleString()} | ${treeSpecs.length}棵树+大灌木+密草`; }
       }
       window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
       updateHUD(); animate();
