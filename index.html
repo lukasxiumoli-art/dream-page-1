@@ -79,7 +79,7 @@
     }
 
     #joystick-zone {
-      position: fixed; bottom: 26px; left: 26px; width: 112px; height: 112px;
+      position: fixed; bottom: 72px; left: 26px; width: 112px; height: 112px;
       border-radius: 50%; background: rgba(255, 255, 255, 0.08);
       border: 1.5px solid rgba(255, 255, 255, 0.24); z-index: 12; touch-action: none;
     }
@@ -91,8 +91,8 @@
     }
 
     #look-hint {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      color: rgba(255,255,255,0.58); font-size: 12px; pointer-events: none; z-index: 10;
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%);
+      color: rgba(255,255,255,0.58); font-size: 11px; pointer-events: none; z-index: 10;
       white-space: nowrap;
     }
 
@@ -104,6 +104,68 @@
     #transition-screen.active { opacity: 1; pointer-events: auto; }
     #transition-screen h1 { font-size: 38px; letter-spacing: 8px; margin-bottom: 12px; font-weight: normal; }
     #transition-screen p { font-size: 14px; color: #b8a782; letter-spacing: 3px; }
+
+    #hotbar-wrap {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 14px; z-index: 20;
+      pointer-events: auto;
+    }
+    .slot-ornate {
+      position: relative; width: 46px; height: 46px;
+      background: rgba(20, 18, 16, 0.84);
+      border: 1.5px solid #c9a45c;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 2px rgba(201, 164, 92, 0.22), 0 4px 12px rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      color: #f4e2b8; font-size: 20px; cursor: pointer;
+    }
+    .slot-ornate::before, .slot-ornate::after,
+    .slot-ornate .c-bl, .slot-ornate .c-br {
+      content: ""; position: absolute; width: 7px; height: 7px;
+      border-color: #f0cf86; border-style: solid; pointer-events: none;
+    }
+    .slot-ornate::before { top: 2px; left: 2px; border-width: 1.5px 0 0 1.5px; }
+    .slot-ornate::after  { top: 2px; right: 2px; border-width: 1.5px 1.5px 0 0; }
+    .slot-ornate .c-bl   { bottom: 2px; left: 2px; border-width: 0 0 1.5px 1.5px; }
+    .slot-ornate .c-br   { bottom: 2px; right: 2px; border-width: 0 1.5px 1.5px 0; }
+
+    #main-hotbar {
+      display: flex; gap: 0;
+      border: 1.5px solid #c9a45c; border-radius: 5px;
+      background: rgba(20, 18, 16, 0.84);
+      box-shadow: inset 0 0 0 2px rgba(201, 164, 92, 0.2), 0 4px 12px rgba(0, 0, 0, 0.65);
+      padding: 0; position: relative;
+    }
+    #main-hotbar .slot-ornate {
+      border: none; border-right: 1px solid rgba(201, 164, 92, 0.45);
+      border-radius: 0; box-shadow: none; background: transparent;
+    }
+    #main-hotbar .slot-ornate:last-child { border-right: none; }
+    .slot-ornate.active {
+      background: rgba(201, 164, 92, 0.24) !important;
+      box-shadow: inset 0 0 10px rgba(255, 214, 130, 0.45);
+    }
+    .slot-tag {
+      position: absolute; bottom: 1px; right: 4px;
+      font-size: 9px; color: #e6c680; opacity: 0.85;
+    }
+
+    #bag-modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
+      display: none; align-items: center; justify-content: center; z-index: 40;
+    }
+    #bag-panel {
+      width: 286px; max-width: 88vw; background: rgba(28, 24, 20, 0.96);
+      border: 2px solid #c9a45c; border-radius: 10px; padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), inset 0 0 0 3px rgba(201, 164, 92, 0.18);
+      color: #f4e2b8; text-align: center;
+    }
+    #bag-panel h3 { font-size: 15px; letter-spacing: 3px; color: #f0cf86; margin-bottom: 12px; }
+    #bag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    #bag-close-btn {
+      background: #423322; color: #f7e9c6; border: 1px solid #c9a45c;
+      padding: 6px 22px; border-radius: 16px; font-size: 13px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -127,6 +189,34 @@
       <h3>泛黄的纸条</h3>
       <p>「挖掘后院的土坑」</p>
       <button id="note-leave-btn">离开</button>
+    </div>
+  </div>
+
+  <div id="hotbar-wrap">
+    <div id="offhand-slot" class="slot-ornate" title="副手：油灯">
+      <span class="c-bl"></span><span class="c-br"></span>
+      <span id="offhand-icon"></span>
+    </div>
+
+    <div id="main-hotbar">
+      <div class="slot-ornate active" data-slot="0"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
+      <div class="slot-ornate" data-slot="1"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
+      <div class="slot-ornate" data-slot="2"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
+      <div class="slot-ornate" data-slot="3"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
+      <div class="slot-ornate" data-slot="4"><span class="c-bl"></span><span class="c-br"></span><span class="item-icon"></span></div>
+    </div>
+
+    <div id="bag-btn" class="slot-ornate" title="打开背包">
+      <span class="c-bl"></span><span class="c-br"></span>
+      <span>🎒</span>
+    </div>
+  </div>
+
+  <div id="bag-modal">
+    <div id="bag-panel">
+      <h3>随身背包</h3>
+      <div id="bag-grid"></div>
+      <button id="bag-close-btn">关闭</button>
     </div>
   </div>
 
@@ -217,7 +307,6 @@
         }
         const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3); return tex;
       }
-
       function makeDirtTex() {
         const c = document.createElement('canvas'); c.width = 256; c.height = 256;
         const ctx = c.getContext('2d');
@@ -388,7 +477,6 @@
         return Math.hypot(x + 17.0, z + 2) < 2.1 + m;
       };
 
-      // 密集普通草 + 狗尾巴草
       const plainGrassMat = new THREE.MeshStandardMaterial({ map: plainGrassTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.88 });
       const grassClusters = [];
       for (let i = 0, n = 0; i < 900 && n < 260; i++) {
@@ -416,7 +504,6 @@
         outsideGroup.add(g); grassClusters.push(g); n++;
       }
 
-      // 立体叶片灌木丛
       const windPlants = [];
       const flowerMat = new THREE.MeshStandardMaterial({ color: 0xfff0c2, emissive: 0xd9a84e, emissiveIntensity: 0.55 });
       for (let i = 0, n = 0; i < 240 && n < 72; i++) {
@@ -441,7 +528,6 @@
         outsideGroup.add(g); windPlants.push(g); n++;
       }
 
-      // 路灯
       const floatingLamps = [];
       function createStreetLamp(x, z, faceSign) {
         const lamp = new THREE.Group(); lamp.position.set(x, 0, z);
@@ -459,7 +545,6 @@
       }
       [[-3.2, 10, 1], [3.2, 2, -1], [-3.2, -8, 1], [3.2, -18, -1], [-3.2, -28, 1], [3.2, -35, -1]].forEach(([x, z, s]) => createStreetLamp(x, z, s));
 
-      // 立体鳞片松果
       const pineScaleGeo = new THREE.BoxGeometry(0.055, 0.018, 0.068);
       const pineScaleMatDark = new THREE.MeshStandardMaterial({ color: 0x4d3626, roughness: 0.92 });
       const pineScaleMatLight = new THREE.MeshStandardMaterial({ color: 0x6b4d35, roughness: 0.88 });
@@ -480,7 +565,6 @@
         return cone;
       }
 
-      // 细密松针松树 + 随风摆动枝层
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 });
       const windPines = [];
       for (let i = 0; i < 110; i++) {
@@ -506,13 +590,12 @@
         }
         for (let c = 0; c < 2; c++) {
           const cone = createPineCone(), ca = c * Math.PI + Math.random() * 1.2;
-          cone.position.set(Math.cos(ca) * 0.92, 2.35 + c * 0.55, Math.sin(ca) * 0.92);
+          cone.position.set(Math.cos(ca) * 0.58, 2.35 + c * 0.55, Math.sin(ca) * 0.58);
           cone.rotation.z = 0.2; tree.add(cone);
         }
         tree.add(foliage); outsideGroup.add(tree); addBoxCollider(x, z, 0.45 * sc, 0.45 * sc);
       }
 
-      // 房屋
       const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
       const roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 });
       const trimMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.85 });
@@ -540,13 +623,13 @@
       buildHouse(-11.5, -2, Math.PI / 2, true);
       buildHouse(11.5, -14, -Math.PI / 2, false);
       buildHouse(-11.5, -26, Math.PI / 2, false);
-
       const fogWallGroup = new THREE.Group();
       for (let i = 0; i < 4; i++) {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), new THREE.MeshBasicMaterial({ color: 0x6f7b82, transparent: true, opacity: 0.24 + i * 0.07, side: THREE.DoubleSide }));
         p.position.set(0, 3.8, -42 - i * 1.2); fogWallGroup.add(p);
       }
       outsideGroup.add(fogWallGroup);
+
       const pitGroup = new THREE.Group(); pitGroup.position.set(-17.0, 0.03, -2);
       const soilMound = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.48, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0x453526, roughness: 1 }));
       const backyardChest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.64), new THREE.MeshStandardMaterial({ color: 0x6b472a }));
@@ -688,7 +771,48 @@
         else if (!state.hasKey) hudGoal.textContent = '目标：打开后院箱子获取钥匙';
         else if (!state.hasFullMap) hudGoal.textContent = `目标：打开其余两栋屋子集齐地图(${state.mapFragments}/2)`;
         else hudGoal.textContent = '目标：迷雾已散！沿小土路走出森林';
+
+        const offIcon = document.getElementById('offhand-icon');
+        if (offIcon) offIcon.textContent = state.hasLantern ? '🏮' : '';
+        const mainItems = [];
+        if (state.hasShovel) mainItems.push('⛏️');
+        if (state.hasKey) mainItems.push('🗝️');
+        if (state.hasFullMap) mainItems.push('🗺️');
+        else if (state.mapFragments > 0) {
+          for (let i = 0; i < state.mapFragments; i++) mainItems.push('📜');
+        }
+        document.querySelectorAll('#main-hotbar .slot-ornate').forEach((slot, idx) => {
+          const span = slot.querySelector('.item-icon');
+          if (span) span.textContent = mainItems[idx] || '';
+        });
       }
+
+      document.querySelectorAll('#main-hotbar .slot-ornate').forEach(slot => {
+        slot.onclick = () => {
+          document.querySelectorAll('#main-hotbar .slot-ornate').forEach(s => s.classList.remove('active'));
+          slot.classList.add('active');
+        };
+      });
+      const bagModal = document.getElementById('bag-modal');
+      const bagGrid = document.getElementById('bag-grid');
+      document.getElementById('bag-btn').onclick = () => {
+        const list = [];
+        if (state.hasLantern) list.push({ icon: '🏮', name: '油灯' });
+        if (state.hasShovel) list.push({ icon: '⛏️', name: '铁锹' });
+        if (state.hasKey) list.push({ icon: '🗝️', name: '钥匙' });
+        if (state.hasFullMap) list.push({ icon: '🗺️', name: '完整地图' });
+        else if (state.mapFragments > 0) list.push({ icon: '📜', name: `碎片${state.mapFragments}/2` });
+        bagGrid.innerHTML = '';
+        for (let i = 0; i < 8; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'slot-ornate';
+          cell.style.margin = '0 auto';
+          cell.innerHTML = `<span class="c-bl"></span><span class="c-br"></span>${list[i] ? `<span>${list[i].icon}</span><span class="slot-tag">${list[i].name}</span>` : ''}`;
+          bagGrid.appendChild(cell);
+        }
+        bagModal.style.display = 'flex';
+      };
+      document.getElementById('bag-close-btn').onclick = () => { bagModal.style.display = 'none'; };
 
       const roomAnchors = {
         house1: { x: -11.5, z: -0.6, yaw: Math.PI },
@@ -772,7 +896,7 @@
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
         const mf = -joyY, mr = joyX;
-        if (Math.hypot(mf, mr) > 0.05 && noteModal.style.display !== 'flex' && !state.level2Triggered) {
+        if (Math.hypot(mf, mr) > 0.05 && noteModal.style.display !== 'flex' && bagModal.style.display !== 'flex' && !state.level2Triggered) {
           const nx = player.x + (-Math.sin(player.yaw) * mf + Math.cos(player.yaw) * mr) * 5 * dt;
           const nz = player.z + (-Math.cos(player.yaw) * mf - Math.sin(player.yaw) * mr) * 5 * dt;
           if (state.location !== 'outside') {
