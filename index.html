@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>梦页 - Dream Page (高模完整版)</title>
+  <title>梦页 - Dream Page (500K画质重制)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #161d23; font-family: "Microsoft YaHei", sans-serif; touch-action: none; }
@@ -46,10 +46,10 @@
     <div class="title">梦页 · 第一关</div>
     <div id="hud-items">物品栏：无</div>
     <div id="hud-goal">目标：寻找森林里亮着微光的异常房屋</div>
-    <div id="hud-meta" class="meta">正在构建高模场景...</div>
+    <div id="hud-meta" class="meta">正在构建 500K 画质场景...</div>
   </div>
   <div id="top-controls">
-    <button id="quality-btn" class="top-btn">档位：500K</button>
+    <button id="quality-btn" class="top-btn">画质：500K</button>
     <button id="audio-btn" class="top-btn">声音：开</button>
     <button id="exit-room-btn" class="top-btn">离开房间</button>
   </div>
@@ -105,10 +105,9 @@
     document.getElementById('bag-icon').innerHTML = ICONS.bag;
 
     const QUALITY_PRESETS = {
-      high500k: { label: '档位：500K', pixelRatio: 1.5, shortGrass: 14000, tallGrass: 9450, foxtail: 2700, pebbles: 1800, shrubs: 260, shrubCards: 22, trees: 320, treeTiers: 10, branchesPerTier: 8 },
-      safe180k: { label: '档位：180K', pixelRatio: 1.25, shortGrass: 5600, tallGrass: 3780, foxtail: 1080, pebbles: 480, shrubs: 160, shrubCards: 16, trees: 220, treeTiers: 7, branchesPerTier: 6 }
+      high500k: { label: '画质：500K', pixelRatio: 1.5, shortGrass: 11000, tallGrass: 7800, pebbles: 1400, shrubs: 220, shrubCards: 20, trees: 250, treeTiers: 16, branchesPerTier: 12 },
+      safe180k: { label: '画质：180K', pixelRatio: 1.2, shortGrass: 5200, tallGrass: 3600, pebbles: 520, shrubs: 140, shrubCards: 14, trees: 190, treeTiers: 11, branchesPerTier: 8 }
     };
-
     let currentPresetKey = localStorage.getItem('dream_quality') === 'safe180k' ? 'safe180k' : 'high500k';
     document.getElementById('quality-btn').textContent = QUALITY_PRESETS[currentPresetKey].label;
     document.getElementById('quality-btn').onclick = () => {
@@ -118,19 +117,11 @@
     };
 
     let gameBooted = false;
-    function bootSafe() {
-      if (gameBooted || !window.THREE) return;
-      gameBooted = true;
-      try { startGame(QUALITY_PRESETS[currentPresetKey]); } catch (e) { showError(e && e.stack ? e.stack : String(e)); }
-    }
+    function bootSafe() { if (gameBooted || !window.THREE) return; gameBooted = true; try { startGame(QUALITY_PRESETS[currentPresetKey]); } catch (e) { showError(e && e.stack ? e.stack : String(e)); } }
     (function loadThree() {
       const urls = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js'];
       let i = 0;
-      const next = () => {
-        if (window.THREE) return bootSafe();
-        if (i >= urls.length) return showError('Three.js CDN 均加载失败');
-        const s = document.createElement('script'); s.src = urls[i++]; s.onload = bootSafe; s.onerror = next; document.head.appendChild(s);
-      };
+      const next = () => { if (window.THREE) return bootSafe(); if (i >= urls.length) return showError('Three.js 加载失败'); const s = document.createElement('script'); s.src = urls[i++]; s.onload = bootSafe; s.onerror = next; document.head.appendChild(s); };
       next();
     })();
 
@@ -139,7 +130,7 @@
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pixelRatio));
       renderer.setSize(window.innerWidth, window.innerHeight);
-      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showError('WebGL 上下文丢失（500K 档位显存吃紧），可点击右上角切换到 180K 档位。'); });
+      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showError('WebGL 上下文丢失，可切到 180K 画质。'); });
 
       const sound = {
         ctx: null, enabled: true, ready: false, leafGain: null, leafFilter: null, fireGain: null, birdT: 6, digT: 0,
@@ -169,10 +160,10 @@
       window.addEventListener('pointerdown', () => { if (sound.enabled) { sound.init(); sound.ctx && sound.ctx.resume(); } }, { once: true });
 
       const scene = new THREE.Scene(), FOG_COLOR = 0x5d6870;
-      scene.background = new THREE.Color(FOG_COLOR); scene.fog = new THREE.FogExp2(FOG_COLOR, 0.028);
+      scene.background = new THREE.Color(FOG_COLOR); scene.fog = new THREE.FogExp2(FOG_COLOR, 0.026);
       const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 220);
-      scene.add(camera, new THREE.HemisphereLight(0xaab6be, 0x354233, 1.28));
-      const moonLight = new THREE.DirectionalLight(0xdce6ee, 0.95); moonLight.position.set(16, 32, 10); scene.add(moonLight);
+      scene.add(camera, new THREE.HemisphereLight(0xaab6be, 0x354233, 1.32));
+      const moonLight = new THREE.DirectionalLight(0xdce6ee, 1.0); moonLight.position.set(16, 32, 10); scene.add(moonLight);
 
       const makeTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
       const wallTex = makeTex(256, 256, ctx => { ctx.fillStyle = '#736556'; ctx.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 24) { ctx.fillStyle = y % 48 === 0 ? 'rgba(0,0,0,0.16)' : 'rgba(255,245,225,0.07)'; ctx.fillRect(0, y, 256, 22); } });
@@ -183,83 +174,95 @@
       woodBoxTex.wrapS = woodBoxTex.wrapT = THREE.RepeatWrapping;
 
       const countryRoadTex = makeTex(512, 512, ctx => {
-        ctx.fillStyle = '#3c4c33'; ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = '#3f5235'; ctx.fillRect(0, 0, 512, 512);
         const drawRut = (cx, w) => { const g = ctx.createLinearGradient(cx - w, 0, cx + w, 0); g.addColorStop(0, 'rgba(132,115,90,0)'); g.addColorStop(0.25, '#9d8868'); g.addColorStop(0.5, '#b69f7b'); g.addColorStop(0.75, '#9d8868'); g.addColorStop(1, 'rgba(132,115,90,0)'); ctx.fillStyle = g; ctx.fillRect(cx - w, 0, w * 2, 512); };
-        drawRut(150, 74); drawRut(362, 74);
-        for (let y = 0; y < 512; y += 6) { const wave = Math.sin(y * 0.04) * 10; ctx.fillStyle = (y / 6) % 2 ? '#4d613e' : '#6c6f46'; ctx.fillRect(226 + wave, y, 60, 5); }
-        for (let i = 0; i < 4200; i++) { const x = Math.random() * 512, y = Math.random() * 512; ctx.fillStyle = i % 3 === 0 ? 'rgba(218,200,168,0.35)' : (i % 2 ? 'rgba(62,50,36,0.3)' : 'rgba(92,114,68,0.28)'); ctx.fillRect(x, y, 3, 3); }
+        drawRut(142, 72); drawRut(370, 72);
+        for (let y = 0; y < 512; y += 4) { const wave = Math.sin(y * 0.045) * 8; ctx.fillStyle = (y / 4) % 2 ? '#4d673d' : '#637e4c'; ctx.fillRect(222 + wave, y, 68, 4); }
+        for (let i = 0; i < 4200; i++) { const x = Math.random() * 512, y = Math.random() * 512; ctx.fillStyle = i % 3 === 0 ? 'rgba(218,200,168,0.3)' : 'rgba(68,94,54,0.32)'; ctx.fillRect(x, y, 3, 3); }
       });
       countryRoadTex.wrapS = countryRoadTex.wrapT = THREE.RepeatWrapping; countryRoadTex.repeat.set(1, 30);
 
       const grassTex = makeTex(512, 512, ctx => { ctx.fillStyle = '#2d3f2d'; ctx.fillRect(0, 0, 512, 512); for (let i = 0; i < 4800; i++) { ctx.strokeStyle = Math.random() > 0.4 ? 'rgba(116,144,98,0.45)' : 'rgba(38,54,39,0.55)'; const x = Math.random() * 512, y = Math.random() * 512; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 3, y - 7); ctx.stroke(); } });
       grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping; grassTex.repeat.set(52, 52);
-      const shortGrassTex = makeTex(128, 128, ctx => { for (let i = 0; i < 34; i++) { const x = 12 + Math.random() * 104, h = 44 + Math.random() * 58, t = (Math.random() - 0.5) * 28; ctx.strokeStyle = i % 2 === 0 ? '#446a3f' : '#618754'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(x, 126); ctx.quadraticCurveTo(x + t * 0.5, 126 - h * 0.6, x + t, 126 - h); ctx.stroke(); } });
-      const plainGrassTex = makeTex(256, 256, ctx => { for (let i = 0; i < 22; i++) { const bx = 88 + (i / 21) * 80, sp = (i / 21 - 0.5) * 210; ctx.strokeStyle = i % 2 === 0 ? '#557d4d' : '#7ea06d'; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(bx, 250); ctx.quadraticCurveTo(bx + sp * 0.4, 136, bx + sp, 30); ctx.stroke(); } });
-      const foxtailTex = makeTex(256, 256, ctx => { for (const x0 of [112, 134, 152]) { ctx.strokeStyle = '#7b8756'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, 250); ctx.quadraticCurveTo(x0 - 12, 148, x0 + 8, 70); ctx.stroke(); ctx.fillStyle = '#d4c38e'; ctx.beginPath(); ctx.ellipse(x0 + 10, 72, 11, 29, 0.25, 0, Math.PI * 2); ctx.fill(); } });
-      const shrubLeafTex = makeTex(256, 256, ctx => { const pal = ['#1a2c1d', '#28422a', '#3b5d39', '#53784b', '#749964']; for (let i = 0; i < 280; i++) { const a = Math.random() * Math.PI * 2, d = Math.pow(Math.random(), 0.65) * 106; ctx.fillStyle = pal[Math.floor(Math.random() * pal.length)]; ctx.save(); ctx.translate(128 + Math.cos(a) * d, 132 + Math.sin(a) * d * 0.85); ctx.rotate(Math.random() * Math.PI); ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } });
-      const makePineTex = dry => makeTex(256, 256, ctx => { ctx.strokeStyle = '#3b2d22'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(128, 246); ctx.lineTo(128, 22); ctx.stroke(); const cols = dry ? ['#5b4932', '#735c3d', '#8a6f49'] : ['#1b3025', '#274233', '#365743', '#4b7056']; for (let y = 236; y > 20; y -= 4) { const span = (1 - ((236 - y) / 216) * 0.78) * 114; for (let s = -1; s <= 1; s += 2) for (let k = 0; k < 5; k++) { const len = span * (0.45 + Math.random() * 0.58); ctx.strokeStyle = cols[Math.floor(Math.random() * cols.length)]; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(128 + s * len, y - len * 0.45); ctx.stroke(); } } });
+      const shortGrassTex = makeTex(128, 128, ctx => { for (let i = 0; i < 38; i++) { const x = 10 + Math.random() * 108, h = 46 + Math.random() * 60, t = (Math.random() - 0.5) * 30; ctx.strokeStyle = i % 2 === 0 ? '#446a3f' : '#658d57'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(x, 126); ctx.quadraticCurveTo(x + t * 0.5, 126 - h * 0.6, x + t, 126 - h); ctx.stroke(); } });
+      const plainGrassTex = makeTex(256, 256, ctx => { for (let i = 0; i < 28; i++) { const bx = 84 + (i / 27) * 88, sp = (i / 27 - 0.5) * 220; ctx.strokeStyle = i % 2 === 0 ? '#557d4d' : '#83a871'; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(bx, 250); ctx.quadraticCurveTo(bx + sp * 0.4, 136, bx + sp, 26); ctx.stroke(); } });
+      const shrubLeafTex = makeTex(256, 256, ctx => { const pal = ['#1a2c1d', '#28422a', '#3b5d39', '#53784b', '#749964']; for (let i = 0; i < 300; i++) { const a = Math.random() * Math.PI * 2, d = Math.pow(Math.random(), 0.65) * 106; ctx.fillStyle = pal[Math.floor(Math.random() * pal.length)]; ctx.save(); ctx.translate(128 + Math.cos(a) * d, 132 + Math.sin(a) * d * 0.85); ctx.rotate(Math.random() * Math.PI); ctx.beginPath(); ctx.ellipse(0, 0, 15, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } });
+      const makePineTex = dry => makeTex(256, 256, ctx => { ctx.strokeStyle = '#3b2d22'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(128, 246); ctx.lineTo(128, 18); ctx.stroke(); const cols = dry ? ['#5b4932', '#735c3d', '#8a6f49'] : ['#182c21', '#244030', '#345843', '#4c7659', '#628e6d']; for (let y = 240; y > 16; y -= 3) { const span = (1 - ((240 - y) / 224) * 0.76) * 120; for (let s = -1; s <= 1; s += 2) for (let k = 0; k < 8; k++) { const len = span * (0.48 + Math.random() * 0.6); ctx.strokeStyle = cols[Math.floor(Math.random() * cols.length)]; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(128, y); ctx.lineTo(128 + s * len, y - len * 0.44); ctx.stroke(); } } });
       const shrubLeafMat = new THREE.MeshStandardMaterial({ map: shrubLeafTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.9 });
-      const pineNeedleMat = new THREE.MeshStandardMaterial({ map: makePineTex(false), alphaTest: 0.28, side: THREE.DoubleSide, roughness: 0.92 });
+      const pineNeedleMat = new THREE.MeshStandardMaterial({ map: makePineTex(false), alphaTest: 0.28, side: THREE.DoubleSide, roughness: 0.9 });
       const dryNeedleMat = new THREE.MeshStandardMaterial({ map: makePineTex(true), alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.95 });
 
       const outsideGroup = new THREE.Group(); scene.add(outsideGroup);
       const roadCurveX = z => Math.sin(z * 0.085) * 2.15 + Math.cos(z * 0.035) * 0.95;
 
-      const groundGeo = new THREE.PlaneGeometry(220, 240, 80, 80);
+      // 修复地形穿模：仅在道路与房屋外围做微起伏，道路中心保持平整贴合
+      const groundGeo = new THREE.PlaneGeometry(220, 240, 88, 88);
+      groundGeo.rotateX(-Math.PI / 2);
       const gPos = groundGeo.attributes.position;
-      for (let i = 0; i < gPos.count; i++) { const x = gPos.getX(i), y = gPos.getY(i), mask = Math.max(0, Math.min(1, (Math.abs(x - roadCurveX(y)) - 4.0) / 5.5)); gPos.setZ(i, (Math.sin(x * 0.12) * Math.cos(y * 0.1) * 0.26 + Math.sin(x * 0.31 + y * 0.25) * 0.07) * mask); }
+      for (let i = 0; i < gPos.count; i++) {
+        const x = gPos.getX(i), z = gPos.getZ(i);
+        const mask = Math.max(0, Math.min(1, (Math.abs(x - roadCurveX(z)) - 4.4) / 6.0));
+        gPos.setY(i, (Math.sin(x * 0.12) * Math.cos(z * 0.1) * 0.14) * mask);
+      }
       groundGeo.computeVertexNormals();
-      outsideGroup.add(new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 })).rotateX ? null : (() => { const m = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 })); m.rotation.x = -Math.PI / 2; return m; })());
+      outsideGroup.add(new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 })));
 
       const roadSegs = 140, roadHalfW = 2.9, roadVerts = [], roadUvs = [], roadIdx = [];
       for (let i = 0; i <= roadSegs; i++) {
         const u = i / roadSegs, z = 26 - 148 * u, cx = roadCurveX(z);
-        for (const s of [-1.25, -1, 0, 1, 1.25]) { const y = Math.abs(s) > 1.1 ? 0.06 : (s === 0 ? 0.13 : 0.17); roadVerts.push(cx + s * roadHalfW, y, z); roadUvs.push((s + 1.25) / 2.5, u * 34); }
+        for (const s of [-1.25, -1, 0, 1, 1.25]) { const y = Math.abs(s) > 1.1 ? 0.02 : (s === 0 ? 0.07 : 0.10); roadVerts.push(cx + s * roadHalfW, y, z); roadUvs.push((s + 1.25) / 2.5, u * 34); }
         if (i < roadSegs) { const a = i * 5, b = (i + 1) * 5; for (let k = 0; k < 4; k++) roadIdx.push(a + k, a + k + 1, b + k, a + k + 1, b + k + 1, b + k); }
       }
       const roadGeo = new THREE.BufferGeometry(); roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(roadVerts, 3)); roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(roadUvs, 2)); roadGeo.setIndex(roadIdx); roadGeo.computeVertexNormals();
       outsideGroup.add(new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ map: countryRoadTex, roughness: 0.96, side: THREE.DoubleSide })));
 
       const dummy = new THREE.Object3D();
-      const isNearInteract = (x, z) => Math.hypot(x + 8.3, z + 2) < 3.6 || Math.hypot(x - 8.3, z + 14) < 3.6 || Math.hypot(x + 8.3, z + 26) < 3.6 || Math.hypot(x + 17.0, z + 2) < 3.2;
-      const isOnPathOrBuilding = (x, z, m = 0) => (Math.abs(x - roadCurveX(z)) < roadHalfW + m && z > -122 && z < 26) || [[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([bx, bz]) => Math.abs(x - bx) < 4.3 + m && Math.abs(z - bz) < 4.6 + m) || (x > -21.5 && x < -13.5 && z > -6.5 && z < 2.5);
+      const isNearInteract = (x, z) => Math.hypot(x + 8.3, z + 2) < 3.4 || Math.hypot(x - 8.3, z + 14) < 3.4 || Math.hypot(x + 8.3, z + 26) < 3.4 || Math.hypot(x + 17.0, z + 2) < 3.0;
+      const isOnBuilding = (x, z, m = 0) => [[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([bx, bz]) => Math.abs(x - bx) < 4.3 + m && Math.abs(z - bz) < 4.6 + m) || (x > -21.5 && x < -13.5 && z > -6.5 && z < 2.5);
 
       const shortGeo = new THREE.PlaneGeometry(0.95, 0.34, 1, 2); shortGeo.translate(0, 0.17, 0);
       const shortInst = new THREE.InstancedMesh(shortGeo, new THREE.MeshStandardMaterial({ map: shortGrassTex, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.92 }), Q.shortGrass);
-      for (let i = 0; i < Q.shortGrass; i++) { const x = (Math.random() - 0.5) * 112, z = (Math.random() - 0.5) * 112 - 20; if (isOnPathOrBuilding(x, z, -0.35)) { dummy.scale.setScalar(0); dummy.updateMatrix(); shortInst.setMatrixAt(i, dummy.matrix); continue; } dummy.position.set(x, 0.01, z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.setScalar(0.85 + Math.random() * 0.65); dummy.updateMatrix(); shortInst.setMatrixAt(i, dummy.matrix); }
+      for (let i = 0; i < Q.shortGrass; i++) {
+        const centerStrip = i % 9 === 0;
+        const z = centerStrip ? (22 - Math.random() * 96) : ((Math.random() - 0.5) * 112 - 20);
+        const x = centerStrip ? (roadCurveX(z) + (Math.random() - 0.5) * 0.72) : ((Math.random() - 0.5) * 112);
+        if (!centerStrip && (isOnBuilding(x, z, -0.2) || (Math.abs(x - roadCurveX(z)) < 2.15 && z > -122 && z < 26))) { dummy.scale.setScalar(0); dummy.updateMatrix(); shortInst.setMatrixAt(i, dummy.matrix); continue; }
+        dummy.position.set(x, centerStrip ? 0.07 : 0.01, z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.setScalar(centerStrip ? 0.65 : (0.85 + Math.random() * 0.65)); dummy.updateMatrix(); shortInst.setMatrixAt(i, dummy.matrix);
+      }
       outsideGroup.add(shortInst);
 
       const bladeGeo = new THREE.PlaneGeometry(1.08, 1.0, 2, 3); bladeGeo.translate(0, 0.5, 0);
       const grassInst = new THREE.InstancedMesh(bladeGeo, new THREE.MeshStandardMaterial({ map: plainGrassTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.88 }), Q.tallGrass);
       let gi = 0;
-      for (let i = 0; i < Q.tallGrass * 2 && gi < Q.tallGrass; i++) { const x = (Math.random() - 0.5) * 102, z = (Math.random() - 0.5) * 102 - 18; if (isOnPathOrBuilding(x, z, 0.05) || isNearInteract(x, z)) continue; dummy.position.set(x, 0, z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.setScalar(0.8 + Math.random() * 0.7); dummy.updateMatrix(); grassInst.setMatrixAt(gi++, dummy.matrix); }
+      for (let i = 0; i < Q.tallGrass * 2 && gi < Q.tallGrass; i++) {
+        const centerGrass = i % 16 === 0;
+        const z = centerGrass ? (20 - Math.random() * 84) : ((Math.random() - 0.5) * 102 - 18);
+        const x = centerGrass ? (roadCurveX(z) + (Math.random() - 0.5) * 0.55) : ((Math.random() - 0.5) * 102);
+        if (!centerGrass && (isOnBuilding(x, z, 0.1) || isNearInteract(x, z) || (Math.abs(x - roadCurveX(z)) < 2.3 && z > -122 && z < 26))) continue;
+        dummy.position.set(x, centerGrass ? 0.07 : 0, z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.setScalar(centerGrass ? 0.55 : (0.85 + Math.random() * 0.7)); dummy.updateMatrix(); grassInst.setMatrixAt(gi++, dummy.matrix);
+      }
       grassInst.count = gi; outsideGroup.add(grassInst);
 
-      const foxInst = new THREE.InstancedMesh(bladeGeo, new THREE.MeshStandardMaterial({ map: foxtailTex, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.85 }), Q.foxtail);
-      let fi = 0;
-      for (let i = 0; i < Q.foxtail * 2.2 && fi < Q.foxtail; i++) { const center = i % 5 === 0, z = 20 - Math.random() * 82, x = center ? roadCurveX(z) + (Math.random() - 0.5) * 0.85 : (Math.random() - 0.5) * 92; if (!center && (isOnPathOrBuilding(x, z, 0.25) || isNearInteract(x, z))) continue; dummy.position.set(x, center ? 0.13 : 0, z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.setScalar(center ? 0.65 : 1.0); dummy.updateMatrix(); foxInst.setMatrixAt(fi++, dummy.matrix); }
-      foxInst.count = fi; outsideGroup.add(foxInst);
-
       const pebbleInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.14, 2), new THREE.MeshStandardMaterial({ color: 0x766e63, roughness: 0.95 }), Q.pebbles);
-      for (let i = 0; i < Q.pebbles; i++) { const z = 22 - Math.random() * 136, side = i % 2 === 0 ? 1 : -1; dummy.position.set(roadCurveX(z) + side * (roadHalfW + 0.15 + Math.random() * 1.1), 0.12, z); dummy.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); dummy.scale.set(1.2, 0.45, 1.2); dummy.updateMatrix(); pebbleInst.setMatrixAt(i, dummy.matrix); }
+      for (let i = 0; i < Q.pebbles; i++) { const z = 22 - Math.random() * 136, side = i % 2 === 0 ? 1 : -1; dummy.position.set(roadCurveX(z) + side * (roadHalfW + 0.15 + Math.random() * 1.1), 0.08, z); dummy.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); dummy.scale.set(1.2, 0.45, 1.2); dummy.updateMatrix(); pebbleInst.setMatrixAt(i, dummy.matrix); }
       outsideGroup.add(pebbleInst);
 
       const WIND_DIR = new THREE.Vector2(0.86, 0.5).normalize(), windPlants = [], berryMat = new THREE.MeshStandardMaterial({ color: 0x9b3b2c, roughness: 0.7 });
       for (let i = 0; i < Q.shrubs; i++) {
-        const a = (i / Q.shrubs) * Math.PI * 2 + Math.random() * 0.4, r = 5.4 + Math.random() * 42, x = Math.cos(a) * r, z = Math.sin(a) * r - 18;
-        if (isOnPathOrBuilding(x, z, 0.6) || isNearInteract(x, z)) continue;
+        const a = (i / Q.shrubs) * Math.PI * 2 + Math.random() * 0.4, r = 5.6 + Math.random() * 42, x = Math.cos(a) * r, z = Math.sin(a) * r - 18;
+        if (isOnBuilding(x, z, 0.6) || isNearInteract(x, z) || Math.abs(x - roadCurveX(z)) < 3.5) continue;
         const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(1.3 + Math.random() * 1.35);
         for (let j = 0; j < Q.shrubCards; j++) { const card = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.25), shrubLeafMat), rad = j < 7 ? 0.06 : 0.34, ang = (j / Q.shrubCards) * Math.PI * 2 + Math.random() * 0.3; card.position.set(Math.cos(ang) * rad, 0.48 + (Math.random() - 0.5) * 0.24, Math.sin(ang) * rad); card.rotation.set((Math.random() - 0.5) * 1.15, ang, (Math.random() - 0.5) * 0.75); g.add(card); }
         for (let b = 0; b < 3; b++) { const berry = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), berryMat); berry.position.set((Math.random() - 0.5) * 0.85, 0.68 + Math.random() * 0.32, (Math.random() - 0.5) * 0.85); g.add(berry); }
         g.userData = { phase: Math.random() * 6.28, amp: 0.045 }; outsideGroup.add(g); windPlants.push(g);
       }
-     const colliders = [], addBoxCollider = (x, z, hw, hd) => colliders.push({ minX: x - hw, maxX: x + hw, minZ: z - hd, maxZ: z + hd });
+      const colliders = [], addBoxCollider = (x, z, hw, hd) => colliders.push({ minX: x - hw, maxX: x + hw, minZ: z - hd, maxZ: z + hd });
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 });
       const windPines = [], treeSpecs = [];
       for (let i = 0; i < Q.trees; i++) {
         let x, z;
         if (i < 80) { z = 24 - Math.random() * 82; x = roadCurveX(z) + (i % 2 === 0 ? -1 : 1) * (5.8 + Math.random() * 18); }
-        else if (i < 130) { z = -45 - Math.random() * 76; x = roadCurveX(z) + (Math.random() - 0.5) * 56; }
+        else if (i < 125) { z = -45 - Math.random() * 76; x = roadCurveX(z) + (Math.random() - 0.5) * 56; }
         else { const a = Math.random() * Math.PI * 2, r = 14 + Math.random() * 60; x = Math.cos(a) * r; z = Math.sin(a) * r - 26; }
         if (Math.abs(x - roadCurveX(z)) < 4.7 && z > -122 && z < 26) continue;
         if ([[-11.5, -2], [11.5, -14], [-11.5, -26], [-17, -2]].some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 6.5)) continue;
@@ -272,12 +275,24 @@
         const h = t.kind === 1 ? 12.2 * t.sc : 7.0 * t.sc;
         dummy.position.set(t.x, 0, t.z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.set(t.sc, h, t.sc); dummy.updateMatrix(); trunkInst.setMatrixAt(idx, dummy.matrix);
         const tree = new THREE.Group(); tree.position.set(t.x, 0, t.z); tree.scale.setScalar(t.sc);
-        const tiers = Q.treeTiers, startY = t.kind === 1 ? 4.2 : 1.5, stepY = t.kind === 1 ? 0.85 : 0.74;
+        const tiers = Q.treeTiers, startY = t.kind === 1 ? 4.0 : 1.35, stepY = t.kind === 1 ? 0.52 : 0.44;
         for (let tier = 0; tier < tiers; tier++) {
-          const bLen = Math.max(0.65, (t.kind === 0 ? 2.6 : 2.2) - tier * 0.18), bCount = tier === tiers - 1 ? 5 : Q.branchesPerTier;
-          const tg = new THREE.Group(); tg.position.y = startY + tier * stepY; const mat = (t.kind === 1 && tier < 2) ? dryNeedleMat : pineNeedleMat;
-          for (let k = 0; k < bCount; k++) { const a = (k / bCount) * Math.PI * 2 + tier * 0.52, br = new THREE.Mesh(new THREE.PlaneGeometry(bLen, 1.2), mat); br.position.set(Math.cos(a) * bLen * 0.36, 0, Math.sin(a) * bLen * 0.36); br.rotation.order = 'YXZ'; br.rotation.y = -a + Math.PI / 2; br.rotation.x = (t.kind === 2 ? 1.18 : 1.02) + tier * 0.03; tg.add(br); }
-          if (t.dist < 46) { tg.userData = { phase: Math.random() * 6.28, amp: 0.018 + tier * 0.006 }; windPines.push(tg); }
+          const bLen = Math.max(0.75, (t.kind === 0 ? 2.75 : 2.35) - tier * 0.11), bCount = tier === tiers - 1 ? 7 : Q.branchesPerTier;
+          const tg = new THREE.Group(); tg.position.y = startY + tier * stepY; const mat = (t.kind === 1 && tier < 3) ? dryNeedleMat : pineNeedleMat;
+          for (let k = 0; k < bCount; k++) {
+            const a = (k / bCount) * Math.PI * 2 + tier * 0.41;
+            const br = new THREE.Mesh(new THREE.PlaneGeometry(bLen, 1.35), mat);
+            br.position.set(Math.cos(a) * bLen * 0.34, 0, Math.sin(a) * bLen * 0.34);
+            br.rotation.order = 'YXZ'; br.rotation.y = -a + Math.PI / 2; br.rotation.x = (t.kind === 2 ? 1.18 : 1.02) + tier * 0.02;
+            tg.add(br);
+            if (tier % 2 === 0 && k % 2 === 0) {
+              const sub = new THREE.Mesh(new THREE.PlaneGeometry(bLen * 0.72, 1.05), mat);
+              sub.position.set(Math.cos(a + 0.25) * bLen * 0.24, 0.14, Math.sin(a + 0.25) * bLen * 0.24);
+              sub.rotation.order = 'YXZ'; sub.rotation.y = -(a + 0.25) + Math.PI / 2; sub.rotation.x = 0.85;
+              tg.add(sub);
+            }
+          }
+          if (t.dist < 46) { tg.userData = { phase: Math.random() * 6.28, amp: 0.018 + tier * 0.004 }; windPines.push(tg); }
           tree.add(tg);
         }
         outsideGroup.add(tree);
@@ -315,14 +330,24 @@
       addFenceSpan(-20.8, 2.2, -20.8, -6.2, 6); addFenceSpan(-20.8, -6.2, -14.2, -6.2, 5); addFenceSpan(-14.2, -6.2, -14.2, -3.6, 2); addFenceSpan(-14.2, 0.2, -14.2, 2.2, 2);
       outsideGroup.add(fenceGroup);
 
-      const chestWoodMat = new THREE.MeshStandardMaterial({ map: woodBoxTex, roughness: 0.86 }), brassMat = new THREE.MeshStandardMaterial({ color: 0x9c7b42, metalness: 0.72, roughness: 0.4 });
+      // 空心拱盖纯木箱（4壁+底板+深色内腔，掀开后里面为空）
+      const chestWoodMat = new THREE.MeshStandardMaterial({ map: woodBoxTex, roughness: 0.86, side: THREE.DoubleSide });
+      const chestInnerMat = new THREE.MeshStandardMaterial({ color: 0x26170e, roughness: 1.0, side: THREE.DoubleSide });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0x9c7b42, metalness: 0.72, roughness: 0.4 });
       function createWoodenChest(scale = 1) {
-        const g = new THREE.Group(); g.scale.setScalar(scale); const w = 1.12, h = 0.44, d = 0.72, r = d * 0.5;
-        const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), chestWoodMat); base.position.y = h * 0.5; g.add(base);
+        const g = new THREE.Group(); g.scale.setScalar(scale);
+        const w = 1.12, h = 0.44, d = 0.72, t = 0.06, r = d * 0.5;
+        const bottom = new THREE.Mesh(new THREE.BoxGeometry(w, t, d), chestWoodMat); bottom.position.y = t * 0.5;
+        const front = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), chestWoodMat); front.position.set(0, h * 0.5, r - t * 0.5);
+        const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), chestWoodMat); back.position.set(0, h * 0.5, -r + t * 0.5);
+        const left = new THREE.Mesh(new THREE.BoxGeometry(t, h, d - t * 2), chestWoodMat); left.position.set(-w * 0.5 + t * 0.5, h * 0.5, 0);
+        const right = new THREE.Mesh(new THREE.BoxGeometry(t, h, d - t * 2), chestWoodMat); right.position.set(w * 0.5 - t * 0.5, h * 0.5, 0);
+        const cavity = new THREE.Mesh(new THREE.BoxGeometry(w - t * 2.1, h - t * 1.2, d - t * 2.1), chestInnerMat); cavity.position.y = h * 0.5 + 0.02;
+        g.add(bottom, front, back, left, right, cavity);
         for (const sx of [-w * 0.46, -w * 0.16, w * 0.16, w * 0.46]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.075, h + 0.03, d + 0.04), brassMat); s.position.set(sx, h * 0.5, 0); g.add(s); }
         const lidPivot = new THREE.Group(); lidPivot.position.set(0, h, -r);
-        const arcShape = new THREE.Shape(); arcShape.moveTo(-r, 0); arcShape.absarc(0, 0, r, Math.PI, 0, true); arcShape.closePath();
-        const lidGeo = new THREE.ExtrudeGeometry(arcShape, { depth: w, bevelEnabled: false, curveSegments: 20 });
+        const outerArc = new THREE.Shape(); outerArc.moveTo(-r, 0); outerArc.absarc(0, 0, r, Math.PI, 0, true); outerArc.lineTo(r - t, 0); outerArc.absarc(0, 0, r - t, 0, Math.PI, false); outerArc.closePath();
+        const lidGeo = new THREE.ExtrudeGeometry(outerArc, { depth: w, bevelEnabled: false, curveSegments: 22 });
         lidGeo.rotateY(Math.PI / 2); lidGeo.translate(-w * 0.5, 0, r);
         lidPivot.add(new THREE.Mesh(lidGeo, chestWoodMat));
         for (const sx of [-w * 0.46, 0, w * 0.46]) { const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, r + 0.03, d + 0.03), brassMat); strap.position.set(sx, r * 0.5, r); lidPivot.add(strap); }
@@ -333,27 +358,65 @@
       for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), new THREE.MeshBasicMaterial({ color: 0x6f7b82, transparent: true, opacity: 0.16 + i * 0.055, side: THREE.DoubleSide })); p.position.set(roadCurveX(-46 - i * 3), 4.6, -46 - i * 3); fogWallGroup.add(p); }
       outsideGroup.add(fogWallGroup);
 
-      const pitGroup = new THREE.Group(); pitGroup.position.set(-17.0, 0.08, -2);
+      const pitGroup = new THREE.Group(); pitGroup.position.set(-17.0, 0.05, -2);
       const soilMound = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.52, 0.2, 20), new THREE.MeshStandardMaterial({ color: 0x453526, roughness: 1 }));
       const backyardChest = createWoodenChest(0.88); backyardChest.position.y = 0.04; backyardChest.visible = false;
       pitGroup.add(soilMound, backyardChest); outsideGroup.add(pitGroup);
       const dirtDebris = []; for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.13), new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 1 })); m.visible = false; m.userData = { vx: 0, vy: 0, vz: 0 }; pitGroup.add(m); dirtDebris.push(m); }
 
-      function createLanternMesh() { const g = new THREE.Group(), flame = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 12), new THREE.MeshBasicMaterial({ color: 0xffb83d })); flame.position.y = 0.19; g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.34, 16), brassMat), flame); return g; }
-      function createShovelMesh() { const g = new THREE.Group(), s = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 1.05, 12), trimMat); s.position.y = 0.56; const b = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.32, 0.03), new THREE.MeshStandardMaterial({ color: 0x8d959e, metalness: 0.78, roughness: 0.35 })); b.position.y = -0.04; g.add(s, b); return g; }
-      function createInterior(cx, cz, yaw) { const inter = new THREE.Group(); inter.position.set(cx, 0, cz); inter.rotation.y = yaw; const fl = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.2), new THREE.MeshStandardMaterial({ color: 0x4d3c2c, roughness: 0.9 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.05; inter.add(fl, new THREE.PointLight(0xffcb82, 2.4, 10)); inter.visible = false; outsideGroup.add(inter); return inter; }
+      // 高模油灯：底座+护架+玻璃罩+提梁+火苗
+      function createLanternMesh() {
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.08, 20), brassMat); base.position.y = 0.04;
+        const burner = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.09, 16), brassMat); burner.position.y = 0.12;
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.135, 0.24, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xfff3d1, transparent: true, opacity: 0.34, roughness: 0.1, side: THREE.DoubleSide })); glass.position.y = 0.22;
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.11, 20), brassMat); cap.position.y = 0.38;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 10, 18), brassMat); ring.position.y = 0.46;
+        const bail = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.01, 10, 22, Math.PI), brassMat); bail.position.y = 0.34;
+        for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2; const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.27, 8), brassMat); strut.position.set(Math.cos(a) * 0.145, 0.22, Math.sin(a) * 0.145); g.add(strut); }
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.12, 14), new THREE.MeshBasicMaterial({ color: 0xffc65c })); flame.position.y = 0.21;
+        g.add(base, burner, glass, cap, ring, bail, flame);
+        return g;
+      }
+
+      // 高模铁锹：D型握柄+轴套+踏沿+弧面铲斗
+      function createShovelMesh() {
+        const g = new THREE.Group();
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.82, roughness: 0.28 });
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.06, 14), trimMat); shaft.position.y = 0.56;
+        const gripTop = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.14, 12), trimMat); gripTop.position.set(0, 1.12, 0.04); gripTop.rotation.x = 0.45;
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.055, 0.12, 14), steelMat); collar.position.y = 0.06;
+        const step = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.055), steelMat); step.position.set(0, 0.08, 0.02);
+        const bladeShape = new THREE.Shape(); bladeShape.moveTo(-0.13, 0.08); bladeShape.lineTo(0.13, 0.08); bladeShape.lineTo(0.11, -0.18); bladeShape.lineTo(0, -0.32); bladeShape.lineTo(-0.11, -0.18); bladeShape.closePath();
+        const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 });
+        const blade = new THREE.Mesh(bladeGeo, steelMat); blade.position.set(0, 0, -0.01);
+        g.add(shaft, gripTop, collar, step, blade);
+        return g;
+      }
+
+      const interiorGroup = new THREE.Group(); interiorGroup.visible = false; scene.add(interiorGroup);
+      function createInterior(cx, cz, yaw) {
+        const inter = new THREE.Group(); inter.position.set(cx, 0, cz); inter.rotation.y = yaw;
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.2), new THREE.MeshStandardMaterial({ color: 0x574432, roughness: 0.9 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.06;
+        const wBack = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.6, 0.2), wallMat); wBack.position.set(0, 1.8, -2.6);
+        const wLeft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 5.2), wallMat); wLeft.position.set(-2.8, 1.8, 0);
+        const wRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 5.2), wallMat); wRight.position.set(2.8, 1.8, 0);
+        const ceil = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.2, 5.4), roofMat); ceil.position.set(0, 3.6, 0);
+        inter.add(fl, wBack, wLeft, wRight, ceil, new THREE.PointLight(0xffcb82, 2.8, 11));
+        inter.visible = false; interiorGroup.add(inter); return inter;
+      }
 
       const house1Inter = createInterior(-11.5, -2, Math.PI / 2);
       const tTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.1), trimMat); tTop.position.set(0, 0.92, -1.0); house1Inter.add(tTop);
       for (const [lx, lz] of [[-0.9, -1.4], [0.9, -1.4], [-0.9, -0.6], [0.9, -0.6]]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.88, 0.09), trimMat); leg.position.set(lx, 0.44, lz); house1Inter.add(leg); }
-      const tableLantern = createLanternMesh(); tableLantern.position.set(-0.55, 1.0, -1.0); house1Inter.add(tableLantern);
-      const tableNote = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.56), new THREE.MeshStandardMaterial({ color: 0xf4e6c4 })); tableNote.position.set(0.3, 1.01, -0.95); house1Inter.add(tableNote);
-      const tableShovel = createShovelMesh(); tableShovel.scale.setScalar(0.8); tableShovel.position.set(1.3, 0.15, -1.0); house1Inter.add(tableShovel);
+      const tableLantern = createLanternMesh(); tableLantern.position.set(-0.55, 0.98, -1.0); house1Inter.add(tableLantern);
+      const tableNote = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.56), new THREE.MeshStandardMaterial({ color: 0xf4e6c4 })); tableNote.position.set(0.3, 1.0, -0.95); house1Inter.add(tableNote);
+      const tableShovel = createShovelMesh(); tableShovel.scale.setScalar(0.85); tableShovel.position.set(1.3, 0.26, -1.0); house1Inter.add(tableShovel);
 
-      const house2Inter = createInterior(11.5, -14, -Math.PI / 2), chest2 = createWoodenChest(1.0); chest2.position.set(0, 0.06, -1.1); house2Inter.add(chest2); house2Inter.userData.opened = false;
-      const house3Inter = createInterior(-11.5, -26, Math.PI / 2), chest3 = createWoodenChest(1.0); chest3.position.set(0, 0.06, -1.1); house3Inter.add(chest3); house3Inter.userData.opened = false;
+      const house2Inter = createInterior(11.5, -14, -Math.PI / 2), chest2 = createWoodenChest(1.0); chest2.position.set(0, 0.08, -1.1); house2Inter.add(chest2); house2Inter.userData.opened = false;
+      const house3Inter = createInterior(-11.5, -26, Math.PI / 2), chest3 = createWoodenChest(1.0); chest3.position.set(0, 0.08, -1.1); house3Inter.add(chest3); house3Inter.userData.opened = false;
 
-      const heldLantern = createLanternMesh(); heldLantern.scale.setScalar(0.68); heldLantern.position.set(-0.42, -0.34, -0.78); heldLantern.visible = false;
+      const heldLantern = createLanternMesh(); heldLantern.scale.setScalar(0.62); heldLantern.position.set(-0.42, -0.36, -0.78); heldLantern.visible = false;
       heldLantern.add(new THREE.PointLight(0xffb454, 4.4, 13, 1.35)); camera.add(heldLantern);
       const rightHandRoot = new THREE.Group(); rightHandRoot.position.set(0.44, -0.44, -0.82); camera.add(rightHandRoot);
       const heldShovel = createShovelMesh(); heldShovel.scale.setScalar(0.55); rightHandRoot.add(heldShovel);
@@ -391,8 +454,17 @@
       }
 
       const roomAnchors = { house1: { x: -11.5, z: -0.6, yaw: Math.PI }, house2: { x: 11.5, z: -12.6, yaw: Math.PI }, house3: { x: -11.5, z: -24.6, yaw: Math.PI } };
-      const enterRoom = name => { state.savedOutsidePos.set(player.x, player.y, player.z); state.savedOutsideYaw = player.yaw; state.location = name; house1Inter.visible = name === 'house1'; house2Inter.visible = name === 'house2'; house3Inter.visible = name === 'house3'; const a = roomAnchors[name]; player.x = a.x; player.z = a.z; player.yaw = a.yaw; exitRoomBtn.style.display = 'block'; };
-      const exitRoom = () => { state.location = 'outside'; house1Inter.visible = house2Inter.visible = house3Inter.visible = false; player.x = state.savedOutsidePos.x; player.z = state.savedOutsidePos.z; player.yaw = state.savedOutsideYaw; exitRoomBtn.style.display = 'none'; };
+      const enterRoom = name => {
+        state.savedOutsidePos.set(player.x, player.y, player.z); state.savedOutsideYaw = player.yaw; state.location = name;
+        outsideGroup.visible = false; interiorGroup.visible = true;
+        house1Inter.visible = name === 'house1'; house2Inter.visible = name === 'house2'; house3Inter.visible = name === 'house3';
+        const a = roomAnchors[name]; player.x = a.x; player.z = a.z; player.yaw = a.yaw; exitRoomBtn.style.display = 'block';
+      };
+      const exitRoom = () => {
+        state.location = 'outside'; interiorGroup.visible = false; outsideGroup.visible = true;
+        house1Inter.visible = house2Inter.visible = house3Inter.visible = false;
+        player.x = state.savedOutsidePos.x; player.z = state.savedOutsidePos.z; player.yaw = state.savedOutsideYaw; exitRoomBtn.style.display = 'none';
+      };
       exitRoomBtn.onclick = exitRoom; document.getElementById('note-leave-btn').onclick = () => { noteModal.style.display = 'none'; if (!state.readNote) { state.readNote = true; updateHUD(); } };
 
       function startDigAnimation() { if (!state.hasShovel || state.isDigging || state.dugBackyard) return showToast(state.hasShovel ? '已挖过' : '需要铁锹'); state.isDigging = true; state.digTimer = 1.25; sound.digT = 0; dirtDebris.forEach((m, i) => { const a = (i / 16) * Math.PI * 2; m.position.set(0, 0.15, 0); m.visible = true; m.userData = { vx: Math.cos(a) * 2, vy: 3.4, vz: Math.sin(a) * 2 }; }); }
@@ -452,4 +524,4 @@
     }
   </script>
 </body>
-</html> 
+</html>
