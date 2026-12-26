@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>梦页 - Dream Page (500K画质重制)</title>
+  <title>梦页 - Dream Page (350K画质)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #161d23; font-family: "Microsoft YaHei", sans-serif; touch-action: none; }
@@ -46,10 +46,10 @@
     <div class="title">梦页 · 第一关</div>
     <div id="hud-items">物品栏：无</div>
     <div id="hud-goal">目标：寻找森林里亮着微光的异常房屋</div>
-    <div id="hud-meta" class="meta">正在构建 500K 画质场景...</div>
+    <div id="hud-meta" class="meta">正在构建 350K 画质场景...</div>
   </div>
   <div id="top-controls">
-    <button id="quality-btn" class="top-btn">画质：500K</button>
+    <button id="quality-btn" class="top-btn">画质：350K</button>
     <button id="audio-btn" class="top-btn">声音：开</button>
     <button id="exit-room-btn" class="top-btn">离开房间</button>
   </div>
@@ -105,13 +105,13 @@
     document.getElementById('bag-icon').innerHTML = ICONS.bag;
 
     const QUALITY_PRESETS = {
-      high500k: { label: '画质：500K', pixelRatio: 1.5, shortGrass: 11000, tallGrass: 7800, pebbles: 1400, shrubs: 220, shrubCards: 20, trees: 250, treeTiers: 16, branchesPerTier: 12 },
-      safe180k: { label: '画质：180K', pixelRatio: 1.2, shortGrass: 5200, tallGrass: 3600, pebbles: 520, shrubs: 140, shrubCards: 14, trees: 190, treeTiers: 11, branchesPerTier: 8 }
+      target350k: { label: '画质：350K', pixelRatio: 1.35, shortGrass: 7800, tallGrass: 5400, pebbles: 880, shrubs: 185, shrubCards: 18, trees: 230, treeTiers: 12, branchesPerTier: 9 },
+      safe180k:   { label: '画质：180K', pixelRatio: 1.2,  shortGrass: 5200, tallGrass: 3600, pebbles: 520, shrubs: 140, shrubCards: 14, trees: 190, treeTiers: 10, branchesPerTier: 7 }
     };
-    let currentPresetKey = localStorage.getItem('dream_quality') === 'safe180k' ? 'safe180k' : 'high500k';
+    let currentPresetKey = localStorage.getItem('dream_quality') === 'safe180k' ? 'safe180k' : 'target350k';
     document.getElementById('quality-btn').textContent = QUALITY_PRESETS[currentPresetKey].label;
     document.getElementById('quality-btn').onclick = () => {
-      currentPresetKey = currentPresetKey === 'high500k' ? 'safe180k' : 'high500k';
+      currentPresetKey = currentPresetKey === 'target350k' ? 'safe180k' : 'target350k';
       localStorage.setItem('dream_quality', currentPresetKey);
       location.reload();
     };
@@ -195,7 +195,6 @@
       const outsideGroup = new THREE.Group(); scene.add(outsideGroup);
       const roadCurveX = z => Math.sin(z * 0.085) * 2.15 + Math.cos(z * 0.035) * 0.95;
 
-      // 修复地形穿模：仅在道路与房屋外围做微起伏，道路中心保持平整贴合
       const groundGeo = new THREE.PlaneGeometry(220, 240, 88, 88);
       groundGeo.rotateX(-Math.PI / 2);
       const gPos = groundGeo.attributes.position;
@@ -275,9 +274,9 @@
         const h = t.kind === 1 ? 12.2 * t.sc : 7.0 * t.sc;
         dummy.position.set(t.x, 0, t.z); dummy.rotation.set(0, Math.random() * 6.28, 0); dummy.scale.set(t.sc, h, t.sc); dummy.updateMatrix(); trunkInst.setMatrixAt(idx, dummy.matrix);
         const tree = new THREE.Group(); tree.position.set(t.x, 0, t.z); tree.scale.setScalar(t.sc);
-        const tiers = Q.treeTiers, startY = t.kind === 1 ? 4.0 : 1.35, stepY = t.kind === 1 ? 0.52 : 0.44;
+        const tiers = Q.treeTiers, startY = t.kind === 1 ? 4.0 : 1.35, stepY = t.kind === 1 ? 0.62 : 0.52;
         for (let tier = 0; tier < tiers; tier++) {
-          const bLen = Math.max(0.75, (t.kind === 0 ? 2.75 : 2.35) - tier * 0.11), bCount = tier === tiers - 1 ? 7 : Q.branchesPerTier;
+          const bLen = Math.max(0.75, (t.kind === 0 ? 2.75 : 2.35) - tier * 0.14), bCount = tier === tiers - 1 ? 7 : Q.branchesPerTier;
           const tg = new THREE.Group(); tg.position.y = startY + tier * stepY; const mat = (t.kind === 1 && tier < 3) ? dryNeedleMat : pineNeedleMat;
           for (let k = 0; k < bCount; k++) {
             const a = (k / bCount) * Math.PI * 2 + tier * 0.41;
@@ -285,7 +284,7 @@
             br.position.set(Math.cos(a) * bLen * 0.34, 0, Math.sin(a) * bLen * 0.34);
             br.rotation.order = 'YXZ'; br.rotation.y = -a + Math.PI / 2; br.rotation.x = (t.kind === 2 ? 1.18 : 1.02) + tier * 0.02;
             tg.add(br);
-            if (tier % 2 === 0 && k % 2 === 0) {
+            if (tier % 2 === 0 && k % 3 === 0) {
               const sub = new THREE.Mesh(new THREE.PlaneGeometry(bLen * 0.72, 1.05), mat);
               sub.position.set(Math.cos(a + 0.25) * bLen * 0.24, 0.14, Math.sin(a + 0.25) * bLen * 0.24);
               sub.rotation.order = 'YXZ'; sub.rotation.y = -(a + 0.25) + Math.PI / 2; sub.rotation.x = 0.85;
@@ -330,7 +329,6 @@
       addFenceSpan(-20.8, 2.2, -20.8, -6.2, 6); addFenceSpan(-20.8, -6.2, -14.2, -6.2, 5); addFenceSpan(-14.2, -6.2, -14.2, -3.6, 2); addFenceSpan(-14.2, 0.2, -14.2, 2.2, 2);
       outsideGroup.add(fenceGroup);
 
-      // 空心拱盖纯木箱（4壁+底板+深色内腔，掀开后里面为空）
       const chestWoodMat = new THREE.MeshStandardMaterial({ map: woodBoxTex, roughness: 0.86, side: THREE.DoubleSide });
       const chestInnerMat = new THREE.MeshStandardMaterial({ color: 0x26170e, roughness: 1.0, side: THREE.DoubleSide });
       const brassMat = new THREE.MeshStandardMaterial({ color: 0x9c7b42, metalness: 0.72, roughness: 0.4 });
@@ -364,7 +362,6 @@
       pitGroup.add(soilMound, backyardChest); outsideGroup.add(pitGroup);
       const dirtDebris = []; for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.13), new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 1 })); m.visible = false; m.userData = { vx: 0, vy: 0, vz: 0 }; pitGroup.add(m); dirtDebris.push(m); }
 
-      // 高模油灯：底座+护架+玻璃罩+提梁+火苗
       function createLanternMesh() {
         const g = new THREE.Group();
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.08, 20), brassMat); base.position.y = 0.04;
@@ -379,7 +376,6 @@
         return g;
       }
 
-      // 高模铁锹：D型握柄+轴套+踏沿+弧面铲斗
       function createShovelMesh() {
         const g = new THREE.Group();
         const steelMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.82, roughness: 0.28 });
