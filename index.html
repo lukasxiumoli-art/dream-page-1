@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>梦页 - Dream Page (400行分段完整版)</title>
+  <title>梦页 - Dream Page (400行分段完整修复版)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #161d23; font-family: "Microsoft YaHei", sans-serif; touch-action: none; }
@@ -419,7 +419,6 @@
       const house2Inter = createInterior(11.5, -14, -Math.PI / 2), chest2 = createWoodenChest(1.0); chest2.position.set(0, 0.08, -1.1); house2Inter.add(chest2); house2Inter.userData.opened = false;
       const house3Inter = createInterior(-11.5, -26, Math.PI / 2), chest3 = createWoodenChest(1.0); chest3.position.set(0, 0.08, -1.1); house3Inter.add(chest3); house3Inter.userData.opened = false;
 
-      // 第二关：遗物闭环（双车辙土路 + 同款松树 + 挖土堆 + 开木箱 + 归位油灯）
       const level2Group = new THREE.Group(); level2Group.visible = false; scene.add(level2Group);
       const l2Ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 })); l2Ground.rotation.x = -Math.PI / 2; level2Group.add(l2Ground);
       const l2RoadVerts = [], l2RoadUvs = [], l2RoadIdx = [];
@@ -473,6 +472,7 @@
       canvas.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (t.clientX > window.innerWidth * 0.3 && lookId === null) { lookId = t.identifier; lastLook = { x: t.clientX, y: t.clientY }; } }, { passive: true });
       canvas.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === lookId) { player.yaw -= (t.clientX - lastLook.x) * 0.0038; player.pitch = Math.max(-0.9, Math.min(0.9, player.pitch - (t.clientY - lastLook.y) * 0.0032)); lastLook = { x: t.clientX, y: t.clientY }; } }, { passive: true });
       canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; });
+
       const hudItems = document.getElementById('hud-items'), hudGoal = document.getElementById('hud-goal'), hudMeta = document.getElementById('hud-meta'), toastEl = document.getElementById('toast'), interactBtn = document.getElementById('interact-btn'), exitRoomBtn = document.getElementById('exit-room-btn'), noteModal = document.getElementById('note-modal'), transitionScreen = document.getElementById('transition-screen'), bagModal = document.getElementById('bag-modal'), bagGrid = document.getElementById('bag-grid'), endingModal = document.getElementById('ending-modal');
       let toastTimer = null;
       const showToast = msg => { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500); };
@@ -508,6 +508,7 @@
         player.x = state.savedOutsidePos.x; player.z = state.savedOutsidePos.z; player.yaw = state.savedOutsideYaw; exitRoomBtn.style.display = 'none';
       };
       function enterLevel2() {
+        state.level2Triggered = false; joyId = null; joyX = 0; joyY = 0; joyKnob.style.transform = 'translate(-50%,-50%)';
         transitionScreen.classList.remove('active'); state.location = 'level2';
         outsideGroup.visible = false; interiorGroup.visible = false; moonLight.visible = false; level2Group.visible = true;
         scene.background = new THREE.Color(0x3a474f); scene.fog = new THREE.FogExp2(0x3a474f, 0.025);
@@ -536,9 +537,9 @@
           else if (Math.hypot(player.x + 11.2, player.z + 1.55) < 1.9) { p = '查看纸条'; fn = () => { noteModal.style.display = 'flex'; }; }
           else if (!state.hasShovel && Math.hypot(player.x + 10.2, player.z + 1.6) < 2) { p = '拿取铁锹'; fn = () => { tableShovel.visible = false; giveItem('shovel'); }; }
         } else if (state.location === 'level2') {
-          if (!state.l2DugMound && Math.hypot(player.x + 6.2, player.z + 14) < 3.2) { p = '挖开土堆'; fn = () => { state.l2DugMound = true; l2Mound.position.y = -0.14; sound.playDig(); giveItem('frag'); showToast('挖出：残页'); updateHUD(); }; }
-          else if (state.l2DugMound && !state.l2OpenedChest && Math.hypot(player.x - 6.4, player.z + 25) < 3.2) { p = state.hasKey ? '打开木箱' : '需要钥匙'; fn = () => { if (!state.hasKey) return showToast('需要第一关的生锈钥匙'); state.l2OpenedChest = true; l2Chest.userData.opening = true; sound.playChestOpen(); showToast('取出：灯芯'); updateHUD(); }; }
-          else if (state.l2OpenedChest && !state.l2Completed && Math.hypot(player.x, player.z + 39) < 3.6) { p = '归位油灯'; fn = () => { state.l2Completed = true; pedLamp.visible = true; pedLight.intensity = 5.2; sound.playChestOpen(); endingModal.style.display = 'flex'; updateHUD(); }; }
+          if (!state.l2DugMound && Math.hypot(player.x + 6.2, player.z + 14) < 3.4) { p = '挖开土堆'; fn = () => { state.l2DugMound = true; l2Mound.position.y = -0.14; sound.playDig(); giveItem('frag'); showToast('挖出：残页'); updateHUD(); }; }
+          else if (state.l2DugMound && !state.l2OpenedChest && Math.hypot(player.x - 6.4, player.z + 25) < 3.4) { p = state.hasKey ? '打开木箱' : '需要钥匙'; fn = () => { if (!state.hasKey) return showToast('需要第一关的生锈钥匙'); state.l2OpenedChest = true; l2Chest.userData.opening = true; sound.playChestOpen(); showToast('取出：灯芯'); updateHUD(); }; }
+          else if (state.l2OpenedChest && !state.l2Completed && Math.hypot(player.x, player.z + 39) < 4.2) { p = '归位油灯'; fn = () => { state.l2Completed = true; pedLamp.visible = true; pedLight.intensity = 5.2; sound.playChestOpen(); endingModal.style.display = 'flex'; updateHUD(); }; }
         } else {
           const inter = state.location === 'house2' ? house2Inter : house3Inter, chest = state.location === 'house2' ? chest2 : chest3, a = roomAnchors[state.location];
           if (!inter.userData.opened && Math.hypot(player.x - a.x, player.z - (a.z - 1.1)) < 2.2) { p = '打开木箱'; fn = () => { inter.userData.opened = true; chest.userData.opening = true; sound.playChestOpen(); state.mapFragments++; if (state.mapFragments >= 2) { state.hasFullMap = true; fogWallGroup.visible = false; giveItem('map'); showToast('迷雾已散！'); } else { giveItem('frag'); showToast(`碎片 ${state.mapFragments}/2`); } }; }
@@ -551,9 +552,9 @@
         requestAnimationFrame(animate);
         try {
           const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, mf = -joyY, mr = joyX;
-          if (Math.hypot(mf, mr) > 0.05 && noteModal.style.display !== 'flex' && bagModal.style.display !== 'flex' && endingModal.style.display !== 'flex' && !state.level2Triggered) {
+          if (Math.hypot(mf, mr) > 0.05 && noteModal.style.display !== 'flex' && bagModal.style.display !== 'flex' && endingModal.style.display !== 'flex' && !transitionScreen.classList.contains('active')) {
             const nx = player.x + (-Math.sin(player.yaw) * mf + Math.cos(player.yaw) * mr) * 4.2 * dt, nz = player.z + (-Math.cos(player.yaw) * mf - Math.sin(player.yaw) * mr) * 4.2 * dt;
-            if (state.location === 'level2') { player.x = Math.max(-16, Math.min(16, nx)); player.z = Math.max(-37.2, Math.min(16, nz)); }
+            if (state.location === 'level2') { player.x = Math.max(-16, Math.min(16, nx)); player.z = Math.max(-36.2, Math.min(16, nz)); }
             else if (state.location !== 'outside') { const a = roomAnchors[state.location]; let tx = Math.max(a.x - 2.1, Math.min(a.x + 2.1, nx)), tz = Math.max(a.z - 1.9, Math.min(a.z + 1.8, nz)); if (state.location === 'house1' && Math.abs(tx + 11.5) < 1.25 && Math.abs(tz + 1.6) < 0.72) { tx = player.x; tz = player.z; } player.x = tx; player.z = tz; }
             else { if (!colliders.some(b => nx > b.minX - 0.42 && nx < b.maxX + 0.42 && nz > b.minZ - 0.42 && nz < b.maxZ + 0.42)) { player.x = nx; player.z = Math.max(state.hasFullMap ? -48 : -38.5, nz); } if (state.hasFullMap && player.z < -42) { state.level2Triggered = true; transitionScreen.classList.add('active'); } }
             isMoving = true; walkTime += dt * 7.5;
