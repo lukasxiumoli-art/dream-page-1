@@ -97,8 +97,8 @@
     const ITEM_NAMES = { lantern: '油灯', shovel: '铁锹', key: '钥匙', frag: '碎片', wick: '灯芯', map: '地图' };
     document.getElementById('bag-icon').innerHTML = ICONS.bag;
     const QUALITY_PRESETS = {
-      target250k: { label: '画质：250K', pixelRatio: 1.0, shortGrass: 1600, tallGrass: 700, pebbles: 260, shrubs: 65, shrubCards: 5 },
-      safe180k:   { label: '画质：180K', pixelRatio: 0.85, shortGrass: 1000, tallGrass: 440, pebbles: 180, shrubs: 45, shrubCards: 4 }
+      target250k: { label: '画质：250K', pixelRatio: 1.0, shortGrass: 1600, tallGrass: 700, pebbles: 260, shrubs: 65, shrubCards: 5, rocks: 115 },
+      safe180k:   { label: '画质：180K', pixelRatio: 0.85, shortGrass: 1000, tallGrass: 440, pebbles: 180, shrubs: 45, shrubCards: 4, rocks: 80 }
     };
     let currentPresetKey = localStorage.getItem('dream_quality') === 'safe180k' ? 'safe180k' : 'target250k';
     document.getElementById('quality-btn').textContent = QUALITY_PRESETS[currentPresetKey].label;
@@ -106,6 +106,7 @@
     let gameBooted = false;
     function bootSafe() { if (gameBooted || !window.THREE) return; gameBooted = true; try { startGame(QUALITY_PRESETS[currentPresetKey]); } catch (e) { showError(e && e.stack ? e.stack : String(e)); } }
     (function loadThree() { const urls = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js']; let i = 0; const next = () => { if (window.THREE) return bootSafe(); if (i >= urls.length) return showError('Three.js 加载失败'); const s = document.createElement('script'); s.src = urls[i++]; s.onload = bootSafe; s.onerror = next; document.head.appendChild(s); }; next(); })();
+
     function startGame(Q) {
       const canvas = document.getElementById('game-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -253,14 +254,30 @@
         for (let gz = -HALF_MAP + 3; gz <= HALF_MAP - 3; gz += SPACING) {
           const x = gx + (Math.random() - 0.5) * 2.2, z = gz + (Math.random() - 0.5) * 2.2;
           if (Math.abs(x - roadCurveX(z)) < 3.6 || isOnBuilding(x, z, 1.4)) continue;
-          const r = Math.random();
-          const kind = r < 0.28 ? 0 : (r < 0.55 ? 1 : (r < 0.68 ? 2 : (r < 0.82 ? 3 : 4)));
+          const r = Math.random(), kind = r < 0.28 ? 0 : (r < 0.55 ? 1 : (r < 0.68 ? 2 : (r < 0.82 ? 3 : 4)));
           const sc = 0.85 + Math.random() * 0.52, y = getHeight(x, z);
           const tree = buildTreeBySpecies(kind, sc); tree.position.set(x, y - 0.12, z); tree.rotation.y = Math.random() * 6.28;
           outsideGroup.add(tree); treeSpecs.push({ x, y, z, sc, kind });
           addBoxCollider(x, z, 0.38 * sc, 0.38 * sc);
           if (Math.hypot(x, z - 14) < 28) { tree.userData = { phase: Math.random() * 6.28, amp: 0.015 }; windPines.push(tree); }
         }
+      }
+
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x6f6a62, roughness: 0.96, flatShading: true });
+      const rockDarkMat = new THREE.MeshStandardMaterial({ color: 0x56514b, roughness: 0.98, flatShading: true });
+      const rockGeos = [new THREE.DodecahedronGeometry(1.0, 0), new THREE.DodecahedronGeometry(1.0, 1)];
+      for (let i = 0; i < Q.rocks; i++) {
+        const x = (Math.random() - 0.5) * (MAP_SIZE - 4), z = (Math.random() - 0.5) * (MAP_SIZE - 4);
+        if (Math.abs(x - roadCurveX(z)) < 2.9 || isOnBuilding(x, z, 0.8)) continue;
+        const y = getHeight(x, z); if (y < 1.2 && Math.random() > 0.25) continue;
+        const isBoulder = y > 2.2 && Math.random() < 0.65;
+        const rock = new THREE.Mesh(rockGeos[i % 2], Math.random() > 0.45 ? rockMat : rockDarkMat);
+        const sx = isBoulder ? 1.1 + Math.random() * 2.4 : 0.35 + Math.random() * 0.65;
+        const sy = isBoulder ? 0.7 + Math.random() * 1.8 : 0.2 + Math.random() * 0.4;
+        const sz = isBoulder ? 1.0 + Math.random() * 2.2 : 0.35 + Math.random() * 0.6;
+        rock.scale.set(sx, sy, sz); rock.position.set(x, y + sy * 0.18, z); rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+        outsideGroup.add(rock);
+        if (isBoulder && sx > 1.4) addBoxCollider(x, z, sx * 0.62, sz * 0.62);
       }
 
       const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 }), roofMat = new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.85 }), trimMat = new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.85 }), doorMat = new THREE.MeshStandardMaterial({ color: 0x573e2b, roughness: 0.8 });
@@ -399,7 +416,7 @@
           rightHandRoot.position.set(0.44 + (isMoving ? Math.cos(walkTime) * 0.02 : 0), -0.44 - Math.abs(digPitch) * 0.18, -0.82); rightHandRoot.rotation.x = digPitch;
           sound.update(dt, t, state.location.startsWith('house'), state.hasLantern ? 0.55 : 0);
           checkInteractions(); renderer.render(scene, camera);
-          if (!metaUpdated) { metaUpdated = true; hudMeta.textContent = `100×100m | ${treeSpecs.length}棵树(5树种) | 间隔4.5m`; }
+          if (!metaUpdated) { metaUpdated = true; hudMeta.textContent = `100×100m | ${treeSpecs.length}棵树 | ${Q.rocks}块岩 | 间隔4.5m`; }
         } catch (err) { showError(err && err.message ? err.message : String(err)); }
       }
       window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
