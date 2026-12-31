@@ -106,7 +106,6 @@
     let gameBooted = false;
     function bootSafe() { if (gameBooted || !window.THREE) return; gameBooted = true; try { startGame(QUALITY_PRESETS[currentPresetKey]); } catch (e) { showError(e && e.stack ? e.stack : String(e)); } }
     (function loadThree() { const urls = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js']; let i = 0; const next = () => { if (window.THREE) return bootSafe(); if (i >= urls.length) return showError('Three.js 加载失败'); const s = document.createElement('script'); s.src = urls[i++]; s.onload = bootSafe; s.onerror = next; document.head.appendChild(s); }; next(); })();
-
     function startGame(Q) {
       const canvas = document.getElementById('game-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -330,7 +329,6 @@
       const heldShovel = createShovelMesh(); heldShovel.scale.setScalar(0.55); rightHandRoot.add(heldShovel);
       const heldKey = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 10, 18), brassMat); rightHandRoot.add(heldKey);
       const heldMap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.015, 0.2), new THREE.MeshStandardMaterial({ color: 0xe3d1a8 })); rightHandRoot.add(heldMap);
-
       const state = { location: 'outside', savedOutsidePos: new THREE.Vector3(0, 1.65, 14), savedOutsideYaw: 0, hasLantern: false, hasShovel: false, readNote: false, dugBackyard: false, isDigging: false, digTimer: 0, hasKey: false, unlockedHouse2: false, unlockedHouse3: false, mapFragments: 0, hasFullMap: false, l2DugMound: false, l2OpenedChest: false, l2Completed: false, hotbarSlots: [null, null, null, null, null], bagSlots: Array(8).fill(null), activeSlot: 0 };
       const player = { x: roadCurveX(14), y: getHeight(roadCurveX(14), 14) + 1.65, z: 14, yaw: 0, pitch: 0 };
       let joyX = 0, joyY = 0, isMoving = false, walkTime = 0, joyId = null, joyCenter = { x: 0, y: 0 }, lookId = null, lastLook = { x: 0, y: 0 };
@@ -391,7 +389,6 @@
         }
         interactBtn.style.display = p ? 'block' : 'none'; if (p) interactBtn.textContent = p; currentAction = fn;
       }
-
       const clock = new THREE.Clock(); let metaUpdated = false;
       function animate() {
         requestAnimationFrame(animate);
