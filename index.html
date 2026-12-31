@@ -97,8 +97,8 @@
     const ITEM_NAMES = { lantern: '油灯', shovel: '铁锹', key: '钥匙', frag: '碎片', wick: '灯芯', map: '地图' };
     document.getElementById('bag-icon').innerHTML = ICONS.bag;
     const QUALITY_PRESETS = {
-      target250k: { label: '画质：250K', pixelRatio: 1.0, shortGrass: 1600, tallGrass: 700, pebbles: 260, shrubs: 65, shrubCards: 5, rocks: 115 },
-      safe180k:   { label: '画质：180K', pixelRatio: 0.85, shortGrass: 1000, tallGrass: 440, pebbles: 180, shrubs: 45, shrubCards: 4, rocks: 80 }
+      target250k: { label: '画质：250K+', pixelRatio: 1.0, shortGrass: 1600, tallGrass: 700, pebbles: 260, shrubs: 65, shrubCards: 5, rocks: 115 },
+      safe180k:   { label: '画质：180K 省电', pixelRatio: 0.85, shortGrass: 1000, tallGrass: 440, pebbles: 180, shrubs: 45, shrubCards: 4, rocks: 80 }
     };
     let currentPresetKey = localStorage.getItem('dream_quality') === 'safe180k' ? 'safe180k' : 'target250k';
     document.getElementById('quality-btn').textContent = QUALITY_PRESETS[currentPresetKey].label;
@@ -106,15 +106,20 @@
     let gameBooted = false;
     function bootSafe() { if (gameBooted || !window.THREE) return; gameBooted = true; try { startGame(QUALITY_PRESETS[currentPresetKey]); } catch (e) { showError(e && e.stack ? e.stack : String(e)); } }
     (function loadThree() { const urls = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 'https://unpkg.com/three@0.160.0/build/three.min.js']; let i = 0; const next = () => { if (window.THREE) return bootSafe(); if (i >= urls.length) return showError('Three.js 加载失败'); const s = document.createElement('script'); s.src = urls[i++]; s.onload = bootSafe; s.onerror = next; document.head.appendChild(s); }; next(); })();
+
     function startGame(Q) {
       const canvas = document.getElementById('game-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pixelRatio));
       renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.setClearColor(0x59666b, 1);
       canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); showError('WebGL 上下文丢失'); });
 
       const sound = {
-        ctx: null, enabled: true, ready: false, leafGain: null, fireGain: null, birdT: 6, digT: 0,
+        ctx: null, enabled: true, ready: false, leafGain: null, windGain: null, fireGain: null, birdT: 5, digT: 0, stepT: 0,
         init() {
           if (this.ready || !this.enabled) return;
           const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -124,34 +129,40 @@
           for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048; ch[i] = (b0 + b1 + b2 + w * 0.18) * 0.25; }
           const lSrc = ctx.createBufferSource(); lSrc.buffer = buf; lSrc.loop = true;
           const lf = ctx.createBiquadFilter(); lf.type = 'bandpass'; lf.frequency.value = 920;
-          this.leafGain = ctx.createGain(); this.leafGain.gain.value = 0.05;
+          this.leafGain = ctx.createGain(); this.leafGain.gain.value = 0.035;
           lSrc.connect(lf); lf.connect(this.leafGain); this.leafGain.connect(ctx.destination); lSrc.start();
+          const windSrc = ctx.createBufferSource(); windSrc.buffer = buf; windSrc.loop = true;
+          const windFilter = ctx.createBiquadFilter(); windFilter.type = 'lowpass'; windFilter.frequency.value = 360;
+          this.windGain = ctx.createGain(); this.windGain.gain.value = 0.025;
+          windSrc.connect(windFilter); windFilter.connect(this.windGain); this.windGain.connect(ctx.destination); windSrc.start();
           const fSrc = ctx.createBufferSource(); fSrc.buffer = buf; fSrc.loop = true;
           this.fireGain = ctx.createGain(); this.fireGain.gain.value = 0;
           fSrc.connect(this.fireGain); this.fireGain.connect(ctx.destination); fSrc.start();
           this.ready = true;
         },
-        toggle() { this.enabled = !this.enabled; document.getElementById('audio-btn').textContent = '声音：' + (this.enabled ? '开' : '关'); if (this.enabled) { this.init(); this.ctx && this.ctx.resume(); } else if (this.ctx) { this.leafGain.gain.value = 0; this.fireGain.gain.value = 0; } },
+        toggle() { this.enabled = !this.enabled; document.getElementById('audio-btn').textContent = '声音：' + (this.enabled ? '开' : '关'); if (this.enabled) { this.init(); this.ctx && this.ctx.resume(); } else if (this.ctx) { this.leafGain.gain.value = 0; this.windGain.gain.value = 0; this.fireGain.gain.value = 0; } },
         playDig() { if (!this.enabled || !this.ctx) return; const t = this.ctx.currentTime, o = this.ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.18); const g = this.ctx.createGain(); g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.22); },
         playChestOpen() { if (!this.enabled || !this.ctx) return; const t = this.ctx.currentTime, o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(135, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.34); const g = this.ctx.createGain(); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.42); },
-        playBird() { if (!this.enabled || !this.ctx) return; const t = this.ctx.currentTime; for (let i = 0; i < 3; i++) { const st = t + i * 0.18, o = this.ctx.createOscillator(); o.type = 'sine'; const b = 2000 + Math.random() * 800; o.frequency.setValueAtTime(b, st); o.frequency.exponentialRampToValueAtTime(b * 1.2, st + 0.08); const g = this.ctx.createGain(); g.gain.setValueAtTime(0.025, st); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.15); o.connect(g); g.connect(this.ctx.destination); o.start(st); o.stop(st + 0.16); } },
-        update(dt, t, indoor, fire) { if (!this.enabled || !this.ready) return; this.leafGain.gain.setTargetAtTime(indoor ? 0.015 : 0.05 + 0.04 * Math.sin(t * 0.4), t, 0.25); this.fireGain.gain.setTargetAtTime(Math.min(0.08, fire * 0.06), t, 0.12); if (!indoor) { this.birdT -= dt; if (this.birdT <= 0) { this.birdT = 16 + Math.random() * 14; this.playBird(); } } }
+        playBird() { if (!this.enabled || !this.ctx) return; const t = this.ctx.currentTime, notes = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < notes; i++) { const st = t + i * (0.13 + Math.random() * 0.08), o = this.ctx.createOscillator(); o.type = 'sine'; const b = 1450 + Math.random() * 1450; o.frequency.setValueAtTime(b, st); o.frequency.exponentialRampToValueAtTime(b * (1.12 + Math.random() * 0.22), st + 0.09); const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.022, st + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.19); o.connect(g); g.connect(this.ctx.destination); o.start(st); o.stop(st + 0.2); } },
+        playFootstep() { if (!this.enabled || !this.ctx) return; const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(105 + Math.random() * 35, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.085); f.type = 'lowpass'; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.055, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.connect(f); f.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.13); },
+        update(dt, t, indoor, fire) { if (!this.enabled || !this.ready) return; const now = this.ctx.currentTime; this.leafGain.gain.setTargetAtTime(indoor ? 0.006 : 0.035 + 0.018 * Math.sin(t * 0.31), now, 0.35); this.windGain.gain.setTargetAtTime(indoor ? 0.003 : 0.018 + 0.012 * Math.sin(t * 0.19 + 1), now, 0.5); this.fireGain.gain.setTargetAtTime(Math.min(0.08, fire * 0.06), now, 0.12); if (!indoor) { this.birdT -= dt; if (this.birdT <= 0) { this.birdT = 13 + Math.random() * 18; this.playBird(); } } }
       };
       document.getElementById('audio-btn').onclick = () => sound.toggle();
       window.addEventListener('pointerdown', () => { if (sound.enabled) { sound.init(); sound.ctx && sound.ctx.resume(); } }, { once: true });
 
       const scene = new THREE.Scene(), FOG_COLOR = 0x5c666d;
-      scene.background = new THREE.Color(FOG_COLOR); scene.fog = new THREE.FogExp2(FOG_COLOR, 0.026);
+      scene.background = new THREE.Color(0x68777b); scene.fog = new THREE.FogExp2(0x68777b, 0.0225);
       const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.15, 130);
-      scene.add(camera, new THREE.HemisphereLight(0xb2bdc4, 0x354032, 1.38));
-      const moonLight = new THREE.DirectionalLight(0xe4ecee, 1.15); moonLight.position.set(24, 42, 18); scene.add(moonLight);
+      const hemi = new THREE.HemisphereLight(0xc5d6d7, 0x303b2b, 1.55); scene.add(camera, hemi);
+      const moonLight = new THREE.DirectionalLight(0xffe6c2, 1.45); moonLight.position.set(-18, 38, 22); scene.add(moonLight);
+      const fillLight = new THREE.DirectionalLight(0x9ab8c5, 0.38); fillLight.position.set(18, 14, -24); scene.add(fillLight);
 
       const makeTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
       const wallTex = makeTex(256, 256, ctx => { ctx.fillStyle = '#736556'; ctx.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 24) { ctx.fillStyle = y % 48 ? 'rgba(255,245,225,0.07)' : 'rgba(0,0,0,0.16)'; ctx.fillRect(0, y, 256, 22); } }); wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
       const roofTex = makeTex(256, 256, ctx => { ctx.fillStyle = '#413631'; ctx.fillRect(0, 0, 256, 256); for (let r = 0; r < 10; r++) for (let col = -1; col <= 10; col++) { ctx.fillStyle = (r + col) % 2 ? '#473a34' : '#5a483f'; ctx.fillRect(col * 25.6 + (r % 2) * 12.8 + 1, r * 25.6 + 1, 23.6, 23.6); } }); roofTex.wrapS = roofTex.wrapT = THREE.RepeatWrapping; roofTex.repeat.set(4, 4);
       const woodBoxTex = makeTex(256, 256, ctx => { ctx.fillStyle = '#68472e'; ctx.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 24) { ctx.fillStyle = (y / 24) % 2 ? '#523723' : '#7b5538'; ctx.fillRect(0, y, 256, 21); } }); woodBoxTex.wrapS = woodBoxTex.wrapT = THREE.RepeatWrapping;
       const countryRoadTex = makeTex(256, 256, ctx => { ctx.fillStyle = '#4d5b3e'; ctx.fillRect(0, 0, 256, 256); const g = ctx.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(132,115,90,0)'); g.addColorStop(0.28, '#9d8769'); g.addColorStop(0.5, '#b8a281'); g.addColorStop(0.72, '#9d8769'); g.addColorStop(1, 'rgba(132,115,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256); }); countryRoadTex.wrapS = countryRoadTex.wrapT = THREE.RepeatWrapping; countryRoadTex.repeat.set(1, 22);
-      const terrainTex = makeTex(512, 512, ctx => { ctx.fillStyle = '#3b4a33'; ctx.fillRect(0, 0, 512, 512); for (let i = 0; i < 4200; i++) { const r = Math.random(); ctx.fillStyle = r < 0.22 ? 'rgba(98,94,84,0.35)' : (r < 0.65 ? 'rgba(84,106,66,0.42)' : 'rgba(38,52,33,0.48)'); ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4); } }); terrainTex.wrapS = terrainTex.wrapT = THREE.RepeatWrapping; terrainTex.repeat.set(22, 22);
+      const terrainTex = makeTex(512, 512, ctx => { ctx.fillStyle = '#3b4a33'; ctx.fillRect(0, 0, 512, 512); for (let i = 0; i < 6200; i++) { const r = Math.random(), x = Math.random() * 512, y = Math.random() * 512; ctx.fillStyle = r < 0.18 ? 'rgba(132,119,91,0.30)' : (r < 0.56 ? 'rgba(105,132,76,0.32)' : 'rgba(28,45,29,0.38)'); const w = 1 + Math.random() * 5; ctx.fillRect(x, y, w, 1 + Math.random() * 3); } }); terrainTex.wrapS = terrainTex.wrapT = THREE.RepeatWrapping; terrainTex.repeat.set(22, 22);
       const shortGrassTex = makeTex(128, 128, ctx => { for (let i = 0; i < 28; i++) { const x = 10 + Math.random() * 108, h = 42 + Math.random() * 60, t = (Math.random() - 0.5) * 28; ctx.strokeStyle = i % 2 ? '#658d57' : '#446a3f'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(x, 126); ctx.quadraticCurveTo(x + t * 0.5, 126 - h * 0.6, x + t, 126 - h); ctx.stroke(); } });
       const plainGrassTex = makeTex(128, 128, ctx => { for (let i = 0; i < 18; i++) { const bx = 42 + (i / 17) * 44, sp = (i / 17 - 0.5) * 96; ctx.strokeStyle = i % 2 ? '#7ea36a' : '#4f7344'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bx, 126); ctx.quadraticCurveTo(bx + sp * 0.4, 70, bx + sp, 14); ctx.stroke(); } });
       const shrubLeafTex = makeTex(128, 128, ctx => { const pal = ['#1f3021', '#2f492e', '#44663c', '#5b7f4d']; for (let i = 0; i < 120; i++) { const a = Math.random() * 6.28, d = Math.pow(Math.random(), 0.65) * 52; ctx.fillStyle = pal[Math.floor(Math.random() * pal.length)]; ctx.beginPath(); ctx.ellipse(64 + Math.cos(a) * d, 66 + Math.sin(a) * d * 0.85, 8, 4, Math.random() * 3, 0, 6.28); ctx.fill(); } });
@@ -199,6 +210,17 @@
         const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); return geo;
       };
       const dummy = new THREE.Object3D(), isOnBuilding = (x, z, m = 0) => [[-11.5, -2], [11.5, -14], [-11.5, -26]].some(([bx, bz]) => Math.abs(x - bx) < 4.5 + m && Math.abs(z - bz) < 4.8 + m) || (x > -21 && x < -13.5 && z > -6 && z < 2);
+      const grassWindUniform = { value: 0 };
+      const makeGrassMaterial = (map, alphaTest) => {
+        const mat = new THREE.MeshStandardMaterial({ map, alphaTest, side: THREE.DoubleSide, roughness: 0.9, vertexColors: false });
+        mat.onBeforeCompile = shader => {
+          shader.uniforms.uDreamWindTime = grassWindUniform;
+          shader.vertexShader = 'uniform float uDreamWindTime;\n' + shader.vertexShader;
+          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n#ifdef USE_INSTANCING\n transformed.x += sin(uDreamWindTime * 1.25 + instanceMatrix[3].x * 0.27 + instanceMatrix[3].z * 0.19) * 0.10 * max(position.y, 0.0);\n#endif`);
+        };
+        mat.customProgramCacheKey = () => 'dream-grass-wind-v2';
+        return mat;
+      };
       const fillGrass = (geo, mat, count) => {
         const inst = new THREE.InstancedMesh(geo, mat, count);
         for (let i = 0; i < count; i++) {
@@ -209,8 +231,8 @@
         }
         outsideGroup.add(inst);
       };
-      fillGrass(createCrossGrassGeo(0.76, 0.34), new THREE.MeshStandardMaterial({ map: shortGrassTex, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.92 }), Q.shortGrass);
-      fillGrass(createCrossGrassGeo(0.92, 0.86), new THREE.MeshStandardMaterial({ map: plainGrassTex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.88 }), Q.tallGrass);
+      fillGrass(createCrossGrassGeo(0.76, 0.34), makeGrassMaterial(shortGrassTex, 0.32), Q.shortGrass);
+      fillGrass(createCrossGrassGeo(0.92, 0.86), makeGrassMaterial(plainGrassTex, 0.35), Q.tallGrass);
 
       const pebbleInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.18, 1), new THREE.MeshStandardMaterial({ color: 0x7a7369, roughness: 0.95 }), Q.pebbles);
       for (let i = 0; i < Q.pebbles; i++) { const x = (Math.random() - 0.5) * (MAP_SIZE - 6), z = (Math.random() - 0.5) * (MAP_SIZE - 6); dummy.position.set(x, getHeight(x, z) + 0.04, z); dummy.scale.set(1.3, 0.5, 1.2); dummy.updateMatrix(); pebbleInst.setMatrixAt(i, dummy.matrix); }
@@ -228,22 +250,27 @@
 
       function buildTreeBySpecies(kind, sc) {
         const g = new THREE.Group(); g.scale.setScalar(sc);
+        const branch = (x1, y1, z1, x2, y2, z2, radius) => { const a = new THREE.Vector3(x1,y1,z1), b = new THREE.Vector3(x2,y2,z2), d = new THREE.Vector3().subVectors(b,a); const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.62, radius, d.length(), 5), barkDark); mesh.position.copy(a).add(b).multiplyScalar(0.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.normalize()); g.add(mesh); };
         if (kind === 0) {
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.28, 5.6, 7), barkRed); trunk.position.y = 2.8; g.add(trunk);
+          for (let k=0;k<5;k++) { const y=2.1+k*0.55; branch(0,y,0, Math.cos(k*2.4)*1.25,y+0.35,Math.sin(k*2.4)*1.25,0.095); }
           for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 - i * 0.2, 0), leafPine); c.scale.set(1.25, 0.48, 1.25); c.position.set((i % 2 ? 0.2 : -0.2), 4.6 + i * 0.72, 0); g.add(c); }
         } else if (kind === 1) {
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.26, 4.8, 7), barkDark); trunk.position.y = 2.4; g.add(trunk);
+          for (let k=0;k<4;k++) { const y=1.7+k*0.72; branch(0,y,0, Math.cos(k*2.1)*1.0,y+0.18,Math.sin(k*2.1)*1.0,0.075); }
           for (let i = 0; i < 4; i++) { const cone = new THREE.Mesh(new THREE.ConeGeometry(1.85 - i * 0.34, 1.9, 7), leafSpruce); cone.position.y = 2.0 + i * 1.15; g.add(cone); }
         } else if (kind === 2) {
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 3.0, 7), barkDark); trunk.position.y = 1.5; g.add(trunk);
+          for (let k=0;k<6;k++) { const a=k*Math.PI/3; branch(0,2.1,0,Math.cos(a)*1.35,3.0,Math.sin(a)*1.35,0.085); }
           const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 1), leafMaple); crown.scale.set(1.15, 0.9, 1.15); crown.position.y = 3.5; g.add(crown);
-          const side = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), leafMaple); side.position.set(0.7, 3.1, 0.4); g.add(side);
+          for (const [x,y,z,r] of [[-0.8,3.15,0.35,0.9],[0.8,3.1,-0.4,1.0],[0,4.0,0,0.92],[-0.15,2.8,-0.9,0.82]]) { const cl = new THREE.Mesh(new THREE.DodecahedronGeometry(r,1), leafMaple); cl.position.set(x,y,z); g.add(cl); }
         } else if (kind === 3) {
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.2, 1.6, 6), barkDark); trunk.position.y = 0.8; g.add(trunk);
           const spire = new THREE.Mesh(new THREE.ConeGeometry(0.85, 5.2, 7), leafCypress); spire.position.y = 3.6; g.add(spire);
         } else {
           const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.32, 2.8, 7), barkDark); trunk.position.y = 1.4; g.add(trunk);
-          for (const [ox, oy, oz, r] of [[0, 3.3, 0, 1.45], [-0.85, 2.9, 0.3, 1.05], [0.8, 3.0, -0.35, 1.1]]) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), leafOak); b.position.set(ox, oy, oz); g.add(b); }
+          for (let k=0;k<5;k++) { const a=k*Math.PI*0.4; branch(0,1.8,0,Math.cos(a)*1.3,2.8,Math.sin(a)*1.3,0.09); }
+          for (const [ox, oy, oz, r] of [[0, 3.3, 0, 1.45], [-0.85, 2.9, 0.3, 1.05], [0.8, 3.0, -0.35, 1.1], [0,4.0,0.1,0.92], [-0.25,2.7,-0.9,0.86]]) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), leafOak); b.position.set(ox, oy, oz); g.add(b); }
         }
         return g;
       }
@@ -329,6 +356,7 @@
       const heldShovel = createShovelMesh(); heldShovel.scale.setScalar(0.55); rightHandRoot.add(heldShovel);
       const heldKey = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 10, 18), brassMat); rightHandRoot.add(heldKey);
       const heldMap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.015, 0.2), new THREE.MeshStandardMaterial({ color: 0xe3d1a8 })); rightHandRoot.add(heldMap);
+
       const state = { location: 'outside', savedOutsidePos: new THREE.Vector3(0, 1.65, 14), savedOutsideYaw: 0, hasLantern: false, hasShovel: false, readNote: false, dugBackyard: false, isDigging: false, digTimer: 0, hasKey: false, unlockedHouse2: false, unlockedHouse3: false, mapFragments: 0, hasFullMap: false, l2DugMound: false, l2OpenedChest: false, l2Completed: false, hotbarSlots: [null, null, null, null, null], bagSlots: Array(8).fill(null), activeSlot: 0 };
       const player = { x: roadCurveX(14), y: getHeight(roadCurveX(14), 14) + 1.65, z: 14, yaw: 0, pitch: 0 };
       let joyX = 0, joyY = 0, isMoving = false, walkTime = 0, joyId = null, joyCenter = { x: 0, y: 0 }, lookId = null, lastLook = { x: 0, y: 0 };
@@ -389,23 +417,26 @@
         }
         interactBtn.style.display = p ? 'block' : 'none'; if (p) interactBtn.textContent = p; currentAction = fn;
       }
-      const clock = new THREE.Clock(); let metaUpdated = false;
+
+      const clock = new THREE.Clock(); let metaUpdated = false, footstepClock = 0;
       function animate() {
         requestAnimationFrame(animate);
         try {
           const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime, mf = -joyY, mr = joyX;
+          grassWindUniform.value = t;
           if (Math.hypot(mf, mr) > 0.05 && noteModal.style.display !== 'flex' && bagModal.style.display !== 'flex' && endingModal.style.display !== 'flex' && !transitionScreen.classList.contains('active')) {
             const nx = player.x + (-Math.sin(player.yaw) * mf + Math.cos(player.yaw) * mr) * 4.4 * dt, nz = player.z + (-Math.cos(player.yaw) * mf - Math.sin(player.yaw) * mr) * 4.4 * dt;
             if (state.location === 'level2') { player.x = Math.max(-HALF_MAP + 2, Math.min(HALF_MAP - 2, nx)); player.z = Math.max(-HALF_MAP + 2, Math.min(HALF_MAP - 2, nz)); }
             else if (state.location !== 'outside') { const a = roomAnchors[state.location]; player.x = Math.max(a.x - 2.6, Math.min(a.x + 2.6, nx)); player.z = Math.max(a.z - 2.5, Math.min(a.z + 2.4, nz)); }
             else if (!colliders.some(b => nx > b.minX - 0.42 && nx < b.maxX + 0.42 && nz > b.minZ - 0.42 && nz < b.maxZ + 0.42)) { player.x = Math.max(-HALF_MAP + 2, Math.min(HALF_MAP - 2, nx)); player.z = Math.max(state.hasFullMap ? -HALF_MAP + 2 : -40, Math.min(HALF_MAP - 2, nz)); if (state.hasFullMap && player.z < -44) transitionScreen.classList.add('active'); }
-            isMoving = true; walkTime += dt * 7.5;
-          } else isMoving = false;
+            isMoving = true; walkTime += dt * 7.5; footstepClock -= dt; if (footstepClock <= 0) { sound.playFootstep(); footstepClock = state.location === 'outside' ? 0.43 : 0.50; }
+          } else { isMoving = false; footstepClock = Math.min(footstepClock, 0.08); }
           const targetY = state.location === 'house1' && player.z < -1.8 && player.x < -10.7 ? 4.35 : (state.location.startsWith('house') ? 1.65 : getHeight(player.x, player.z) + 1.65);
           player.y += (targetY - player.y) * Math.min(1, dt * 10);
           camera.position.set(player.x, player.y + (isMoving ? Math.sin(walkTime) * 0.045 : 0), player.z); camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
           for (const p of windPlants) { const ph = p.userData.phase + t * 1.75; p.rotation.z = Math.sin(ph) * p.userData.amp * WIND_DIR.x; }
           for (const bp of windPines) { const ph = bp.userData.phase + t * 1.3; bp.rotation.z = Math.sin(ph) * bp.userData.amp * WIND_DIR.x; }
+          // Small foliage shimmer keeps the forest alive without adding draw calls.
           for (const ch of [backyardChest, chest2, chest3, l2Chest]) if (ch.userData.opening && ch.userData.openProgress < 1) { ch.userData.openProgress = Math.min(1, ch.userData.openProgress + dt * 2.4); ch.userData.lidPivot.rotation.x = -(1 - Math.pow(1 - ch.userData.openProgress, 3)) * 1.18; }
           if (state.isDigging) { state.digTimer -= dt; sound.digT -= dt; if (sound.digT <= 0) { sound.playDig(); sound.digT = 0.34; } soilMound.scale.y = Math.max(0.15, state.digTimer / 1.25); dirtDebris.forEach(m => { if (!m.visible) return; m.position.x += m.userData.vx * dt; m.position.y += m.userData.vy * dt; m.position.z += m.userData.vz * dt; m.userData.vy -= 9.5 * dt; }); if (state.digTimer <= 0) { state.isDigging = false; state.dugBackyard = true; soilMound.visible = false; backyardChest.visible = true; dirtDebris.forEach(m => m.visible = false); updateHUD(); } }
           if (!wildlife.active) { wildlife.cooldown -= dt; if (wildlife.cooldown <= 0 && !state.location.startsWith('house')) { wildlife.cooldown = 32 + Math.random() * 16; const tr = treeSpecs[Math.floor(Math.random() * treeSpecs.length)]; if (tr) { wildlife.active = 'bird'; wildlife.age = 0; wildlife.dur = 3.2; wildlife.start.set(tr.x, tr.y + 4, tr.z); wildlife.end.set(tr.x + 18, tr.y + 5.2, tr.z - 8); birdMesh.visible = true; sound.playBird(); } } } else { wildlife.age += dt; const p = Math.min(1, wildlife.age / wildlife.dur); birdMesh.position.lerpVectors(wildlife.start, wildlife.end, p); wingL.rotation.z = wingR.rotation.z = Math.sin(t * 22) * 0.72; if (p >= 1) { birdMesh.visible = false; wildlife.active = null; } }
